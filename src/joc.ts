@@ -41,16 +41,6 @@ export function redueix(joc: Joc, accio: Accio): Joc {
   }
 }
 
-/** Un número dels que queden, tots amb la mateixa probabilitat. `null` si ja han sortit tots. */
-export function treu(sortits: number[]): number | null {
-  const queden = NUMEROS.filter((n) => !sortits.includes(n))
-  if (!queden.length) return null
-  // Es descarten els valors del final, que farien sortir més els primers números.
-  const limit = 2 ** 32 - (2 ** 32 % queden.length)
-  const [valor] = crypto.getRandomValues(new Uint32Array(1))
-  return valor < limit ? queden[valor % queden.length] : treu(sortits)
-}
-
 /** El que hi havia desat al navegador, si té sentit. */
 export function llegeix(text: string | null): Joc {
   try {

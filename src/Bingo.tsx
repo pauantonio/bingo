@@ -1,7 +1,7 @@
 import { Boto, Camp, Marcat, Signatura } from '@utils/estil'
 import { useEffect, useReducer, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { desa, llegeixDesat } from './desat'
-import { esValid, llegeix, NOU, NUMEROS, redueix, TOTAL, treu } from './joc'
+import { esValid, llegeix, NOU, NUMEROS, redueix, TOTAL } from './joc'
 
 const POT_OMPLIR = document.fullscreenEnabled
 const TE_TECLAT = matchMedia('(pointer: fine)').matches
@@ -45,13 +45,6 @@ export function Bingo() {
     setEscrit('')
     if (!esValid(numero)) return setError(`Del 1 al ${TOTAL}.`)
     if (sortits.includes(numero)) return setError(`El ${numero} ja ha sortit.`)
-    setError('')
-    fes({ tipus: 'marca', numero })
-  }
-
-  function treuUn() {
-    const numero = treu(sortits)
-    if (numero === null) return
     setError('')
     fes({ tipus: 'marca', numero })
   }
@@ -146,9 +139,6 @@ export function Bingo() {
                 )}
               </Camp>
             </form>
-            <Boto segon onClick={treuUn} disabled={sortits.length === TOTAL}>
-              Treu-ne un a l'atzar
-            </Boto>
             <div className="crits">
               <Boto segon onClick={() => crida('Línia!')}>
                 Línia

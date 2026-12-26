@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { llegeix, NOU, NUMEROS, redueix, treu, type Accio, type Joc } from '../src/joc'
+import { llegeix, NOU, redueix, type Accio, type Joc } from '../src/joc'
 
 const juga = (...accions: Accio[]) => accions.reduce<Joc>(redueix, NOU)
 const marca = (numero: number): Accio => ({ tipus: 'marca', numero })
@@ -29,25 +29,6 @@ describe('partida', () => {
     expect(tornat.sortits).toEqual([1, 2])
     expect(redueix(tornat, { tipus: 'desfes' }).sortits).toEqual([1])
     expect(redueix(NOU, { tipus: 'desfes' })).toEqual(NOU)
-  })
-})
-
-describe('treure un número', () => {
-  it('treu els 90 sense repetir-ne cap, i llavors para', () => {
-    const sortits: number[] = []
-    for (let n = treu(sortits); n !== null; n = treu(sortits)) sortits.push(n)
-    expect(sortits.toSorted((a, b) => a - b)).toEqual(NUMEROS)
-  })
-
-  it('no afavoreix cap número', () => {
-    const cops = new Map<number, number>()
-    for (let i = 0; i < 90_000; i++) {
-      const n = treu([])!
-      cops.set(n, (cops.get(n) ?? 0) + 1)
-    }
-    // Mil de mitjana per número, amb un marge de sis desviacions.
-    for (const n of NUMEROS)
-      expect(Math.abs((cops.get(n) ?? 0) - 1000), `el ${n}`).toBeLessThan(190)
   })
 })
 

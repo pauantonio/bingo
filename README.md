@@ -3,7 +3,7 @@
 El tauler del bingo en gran, per projectar. Una eina d'[utils.cat](https://utils.cat).
 
 - Omple qualsevol pantalla, sense fer zoom.
-- Els números es marquen amb el teclat o amb un clic, o en treus un amb «Treu-ne un a l'atzar».
+- Els números es marquen amb el teclat o amb un clic.
 - Tot es pot desfer, també «Comença de nou».
 - La partida i el títol es desen al navegador: si es recarrega la pàgina, no es perd res. No s'envia res enlloc.
 
