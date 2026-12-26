@@ -21,20 +21,20 @@ describe('cartrons ja impresos', () => {
 
   it('bingo', () => {
     expect([1, 6, 7, 60].flatMap((n) => escrit(fesCartro('B7P4', n)))).toEqual([
-      '0 10 20 32 0 0 61 71 0 / 4 0 0 34 42 51 65 0 0 / 0 18 0 0 46 0 68 75 88',
-      '1 0 0 36 44 52 0 74 0 / 3 14 0 37 0 0 62 0 80 / 0 0 26 0 0 53 69 78 86',
-      '0 10 0 0 44 53 0 75 82 / 0 11 0 38 0 0 61 76 83 / 3 17 26 0 0 0 63 0 88',
-      '1 0 23 0 42 0 66 0 86 / 0 14 27 33 46 0 0 72 0 / 4 0 0 36 48 50 0 0 87',
+      '2 13 0 32 0 0 60 70 0 / 0 17 27 0 41 0 0 79 83 / 8 0 29 36 0 55 0 0 84',
+      '7 12 0 31 45 0 0 72 0 / 0 14 20 0 48 0 64 76 0 / 0 0 22 37 0 52 67 0 88',
+      '6 0 0 32 40 0 66 0 84 / 0 16 28 0 0 52 0 75 89 / 8 17 0 33 0 55 0 78 0',
+      '0 16 0 34 42 0 64 0 86 / 0 19 27 0 44 50 0 78 0 / 3 0 29 37 0 53 0 0 88',
     ])
   })
   it('quinto per desenes', () => {
     expect(escrit(fesCartro('Q7P4', 24))).toEqual([
-      '0 14 0 0 40 53 60 0 81 / 1 0 23 0 0 57 61 0 83 / 0 0 28 38 0 0 68 77 87',
-      '4 0 0 32 44 58 0 0 85 / 0 12 20 0 48 0 66 0 86 / 7 19 22 34 0 0 0 73 0',
-      '0 11 21 0 42 50 0 0 90 / 3 15 0 39 47 0 63 0 0 / 8 0 27 0 0 54 69 70 0',
-      '5 0 29 0 41 0 0 74 84 / 9 0 0 35 0 52 64 0 89 / 0 16 0 37 46 0 65 78 0',
-      '0 0 24 31 0 56 67 71 0 / 2 10 0 36 0 0 0 72 80 / 0 0 26 0 43 59 0 75 82',
-      '0 13 0 30 0 51 62 76 0 / 0 17 0 0 45 55 0 79 88 / 6 18 25 33 49 0 0 0 0',
+      '0 15 0 32 0 50 0 71 83 / 0 19 23 0 43 57 0 79 0 / 2 0 29 36 0 0 68 0 90',
+      '4 0 25 35 0 0 62 0 86 / 0 0 28 0 45 54 0 74 89 / 9 14 0 39 46 0 63 0 0',
+      '7 0 0 37 0 52 0 70 84 / 0 10 20 0 44 0 65 73 0 / 0 17 21 0 49 53 0 0 85',
+      '5 0 0 31 0 58 61 0 82 / 0 11 26 0 41 0 66 72 0 / 0 16 0 34 47 0 0 78 88',
+      '1 13 0 0 40 0 60 76 0 / 0 18 0 30 0 56 67 0 87 / 6 0 24 33 0 59 0 77 0',
+      '0 0 22 38 0 51 64 0 80 / 3 12 0 0 42 55 0 75 0 / 8 0 27 0 48 0 69 0 81',
     ])
   })
   it('quinto amb la desena a dalt', () => {
@@ -67,6 +67,18 @@ describe('bingo', () => {
         expect(columna).toEqual(ordenats(columna))
         expect(columna.every((n) => Math.min(Math.floor(n / 10), 8) === c)).toBe(true)
       }
+    }
+  })
+  it('té un o dos números a cada columna', () => {
+    for (const { caixes } of cartrons) {
+      const quants = primers(9).map((c) => senseBuits(caixes[0].map((f) => f[c - 1])).length)
+      expect(quants.toSorted().join('')).toBe('111222222')
+    }
+  })
+  it('no té mai més de dos buits ni de dos números seguits', () => {
+    const quintos = primers(200).map((n) => fesCartro('QAAA', n))
+    for (const filera of [...cartrons, ...quintos].flatMap((c) => c.caixes.flat())) {
+      expect(filera.map((n) => (n ? 'x' : '.')).join('')).not.toMatch(/xxx|\.\.\./)
     }
   })
   it('cada sis cartrons es reparteixen els 90 números', () => {

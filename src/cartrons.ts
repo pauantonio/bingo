@@ -70,53 +70,59 @@ const DESENES = COLUMNES.map((c) =>
   Array.from({ length: c === 0 ? 9 : c === 8 ? 11 : 10 }, (_, i) => (c ? c * 10 : 1) + i),
 )
 
-/** Quants números de cada desena van a cada caixa: d'1 a 3, i 15 per caixa. */
-function quantsPerCaixa(atzar: Atzar): number[][] {
-  for (;;) {
-    const quants = CAIXES.map(() => COLUMNES.map(() => 1))
-    const falten = CAIXES.map(() => 6)
-    let encallat = false
-    for (const c of barreja(COLUMNES, atzar)) {
-      for (let n = DESENES[c].length - CAIXES.length; n > 0 && !encallat; n--) {
-        const poden = CAIXES.filter((k) => falten[k] && quants[k][c] < 3)
-        if (!poden.length) {
-          encallat = true
-          break
-        }
-        // Primer les que en tenen menys; si no, al final no surten els comptes.
-        const mes = Math.max(...poden.map((k) => falten[k]))
-        const tria = poden.filter((k) => falten[k] >= mes - 1)
-        const k = tria[Math.floor(atzar() * tria.length)]
-        quants[k][c]++
-        falten[k]--
-      }
-      if (encallat) break
+/** On van els números d'una filera: un bit per columna. */
+type Dibuix = number
+const esPlena = (dibuix: Dibuix, columna: number) => ((dibuix >> columna) & 1) === 1
+const TOTES = 2 ** COLUMNES.length - 1
+
+/** Cinc caselles plenes i quatre de buides, i mai més de dues d'iguals seguides: n'hi ha 45. */
+const DIBUIXOS: Dibuix[] = Array.from({ length: TOTES }, (_, dibuix) => dibuix).filter((dibuix) => {
+  const filera = COLUMNES.map((c) => (esPlena(dibuix, c) ? 'x' : '.')).join('')
+  return filera.replaceAll('.', '').length === 5 && !/xxx|\.\.\./.test(filera)
+})
+
+/** Totes les caixes que es poden fer amb tres fileres, segons quants números té cada columna. */
+const CAIXES_BUIDES = new Map<string, Dibuix[][]>()
+for (const a of DIBUIXOS) {
+  for (const b of DIBUIXOS) {
+    for (const c of DIBUIXOS) {
+      // Cap columna buida, ni cap de plena del tot
+      if ((a | b | c) !== TOTES || (a & b & c) !== 0) continue
+      const caixa = [a, b, c]
+      const clau = COLUMNES.map((k) => caixa.filter((d) => esPlena(d, k)).length).join('')
+      CAIXES_BUIDES.set(clau, [...(CAIXES_BUIDES.get(clau) ?? []), caixa])
     }
-    if (!encallat && falten.every((f) => f === 0)) return quants
+  }
+}
+
+/**
+ * Quants números de cada desena van a cada caixa. Perquè en surtin 15 amb un o dos per columna,
+ * cada caixa té tres columnes amb un sol número. A la tira, la primera desena, que és més curta,
+ * en fa tres; la darrera, que és més llarga, una; i les altres, dues.
+ */
+function quantsPerCaixa(atzar: Atzar): number[][] {
+  const soles = COLUMNES.flatMap((c) => Array<number>(12 - DESENES[c].length).fill(c))
+  for (;;) {
+    const barrejades = barreja(soles, atzar)
+    const caixes = CAIXES.map((k) => new Set(barrejades.slice(k * 3, k * 3 + 3)))
+    if (caixes.every((c) => c.size === 3)) {
+      return caixes.map((caixa) => COLUMNES.map((c) => (caixa.has(c) ? 1 : 2)))
+    }
   }
 }
 
 /** Sis caixes de 3 × 9 amb els 90 números, un cop cadascun: sis cartrons de bingo o un quinto. */
 function tira(llavor: string): Caixa[] {
   const atzar = atzarDe(llavor)
-  const quants = quantsPerCaixa(atzar)
   const queden = DESENES.map((desena) => barreja(desena, atzar))
-  return quants.map((q) => {
-    const caixa: Caixa = FILERES.map(() => COLUMNES.map(() => 0))
-    const plens = FILERES.map(() => 0)
-    // Primer les columnes amb més números, i cada número a la filera més buida: surten 5, 5 i 5.
-    for (const c of barreja(COLUMNES, atzar).sort((a, b) => q[b] - q[a])) {
-      const fileres = barreja(FILERES, atzar)
-        .sort((a, b) => plens[a] - plens[b])
-        .slice(0, q[c])
-        .sort((a, b) => a - b)
-      const numeros = queden[c].splice(0, q[c]).sort((a, b) => a - b)
-      fileres.forEach((f, i) => {
-        caixa[f][c] = numeros[i]
-        plens[f]++
-      })
-    }
-    return caixa
+  return quantsPerCaixa(atzar).map((quants) => {
+    const possibles = CAIXES_BUIDES.get(quants.join(''))!
+    const dibuix = possibles[Math.floor(atzar() * possibles.length)]
+    // A cada columna, de petit a gran de dalt a baix.
+    const numeros = quants.map((q, c) => queden[c].splice(0, q).sort((a, b) => a - b))
+    return dibuix.map((filera) =>
+      COLUMNES.map((c) => (esPlena(filera, c) ? numeros[c].shift()! : 0)),
+    )
   })
 }
 
