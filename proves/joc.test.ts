@@ -32,10 +32,34 @@ describe('partida', () => {
   })
 })
 
+describe('refer', () => {
+  const desfes: Accio = { tipus: 'desfes' }
+  const refes: Accio = { tipus: 'refes' }
+
+  it("torna el que s'ha desfet, pas a pas i per ordre", () => {
+    const joc = juga(marca(1), marca(2), marca(3), desfes, desfes)
+    expect(joc.sortits).toEqual([1])
+    expect(redueix(joc, refes).sortits).toEqual([1, 2])
+    expect([refes, refes, refes].reduce<Joc>(redueix, joc)).toEqual(
+      juga(marca(1), marca(2), marca(3)),
+    )
+  })
+
+  it('marcar un número nou fa que ja no es pugui', () => {
+    const joc = juga(marca(1), marca(2), desfes, marca(9))
+    expect(redueix(joc, refes)).toBe(joc)
+    expect(joc.sortits).toEqual([1, 9])
+  })
+})
+
 describe('partida desada', () => {
   it('es recupera igual', () => {
-    const joc = juga(marca(5), marca(6))
+    const joc = juga(marca(5), marca(6), { tipus: 'desfes' })
     expect(llegeix(JSON.stringify(joc))).toEqual(joc)
+  })
+
+  it('llegeix les que es van desar abans que es pogués refer', () => {
+    expect(llegeix('{"sortits":[5],"abans":[[]]}')).toEqual(juga(marca(5)))
   })
 
   it('si està malmesa, comença de nou', () => {
@@ -47,6 +71,7 @@ describe('partida desada', () => {
       '{"sortits":[1,1],"abans":[]}',
       '{"sortits":[99],"abans":[]}',
       '{"sortits":[1]}',
+      '{"sortits":[1],"abans":[],"despres":[[99]]}',
     ])
       expect(llegeix(text), String(text)).toEqual(NOU)
   })

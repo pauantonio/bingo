@@ -233,6 +233,37 @@
 }
 
 // «Línia!» i «Bingo!», a tota la pantalla
+.petits + .petits {
+  margin-top: calc(-1 * clamp(0.5rem, 1.4vh, 1rem));
+}
+
+.pregunta {
+  width: min(27rem, 100vw - 2.5rem);
+  padding: 1.5rem;
+  border: var(--linia);
+  background: var(--fons);
+  color: var(--tinta);
+  text-wrap: balance;
+
+  &::backdrop {
+    background: rgb(27 20 48 / 60%);
+  }
+  h2 {
+    font-size: 2.25rem;
+  }
+  p {
+    margin: 0.75rem 0 1.5rem;
+  }
+  &__botons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .ut-boto {
+    padding-inline: 0.5rem;
+  }
+}
+
 .cartell {
   width: 100vw;
   max-width: none;

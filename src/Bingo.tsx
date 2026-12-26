@@ -15,6 +15,7 @@ export function Bingo() {
   const [pantallaPlena, setPantallaPlena] = useState(false)
   const camp = useRef<HTMLInputElement>(null)
   const cartell = useRef<HTMLDialogElement>(null)
+  const pregunta = useRef<HTMLDialogElement>(null)
 
   const { sortits } = joc
   const ultim = sortits.at(-1)
@@ -28,7 +29,8 @@ export function Bingo() {
     // Es pot escriure el número sense clicar abans al camp.
     const tecla = (e: KeyboardEvent) => {
       const escrivint = e.target instanceof HTMLInputElement
-      if (/^\d$/.test(e.key) && !escrivint && !cartell.current?.open) camp.current?.focus()
+      const tapat = document.querySelector('dialog[open]')
+      if (/^\d$/.test(e.key) && !escrivint && !tapat) camp.current?.focus()
     }
     document.addEventListener('fullscreenchange', mira)
     document.addEventListener('keydown', tecla)
@@ -47,6 +49,13 @@ export function Bingo() {
     if (sortits.includes(numero)) return setError(`El ${numero} ja ha sortit.`)
     setError('')
     fes({ tipus: 'marca', numero })
+  }
+
+  function comencaDeNou() {
+    pregunta.current?.close()
+    setError('')
+    fes({ tipus: 'reinicia' })
+    if (TE_TECLAT) camp.current?.focus()
   }
 
   function crida(que: typeof crit) {
@@ -155,10 +164,17 @@ export function Bingo() {
               >
                 Desfés
               </button>
+              {joc.despres.length > 0 && (
+                <button type="button" onClick={() => fes({ tipus: 'refes' })}>
+                  Refés
+                </button>
+              )}
+            </div>
+            <div className="petits">
               <button
                 type="button"
                 disabled={!sortits.length}
-                onClick={() => fes({ tipus: 'reinicia' })}
+                onClick={() => pregunta.current?.showModal()}
               >
                 Comença de nou
               </button>
@@ -192,6 +208,23 @@ export function Bingo() {
       >
         <p className="ut-nom cartell__crit">{crit}</p>
         <Boto>Torna al tauler</Boto>
+      </dialog>
+
+      <dialog ref={pregunta} className="pregunta" aria-labelledby="pregunta">
+        <h2 id="pregunta" className="ut-nom">
+          Comencem de nou?
+        </h2>
+        <p>
+          {sortits.length === 1
+            ? "S'esborrarà el número que ha sortit."
+            : `S'esborraran els ${sortits.length} números que han sortit.`}
+        </p>
+        <div className="pregunta__botons">
+          <Boto segon onClick={() => pregunta.current?.close()}>
+            No, continua
+          </Boto>
+          <Boto onClick={comencaDeNou}>Sí, de nou</Boto>
+        </div>
       </dialog>
     </>
   )

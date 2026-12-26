@@ -6,12 +6,14 @@ export interface Joc {
   sortits: number[]
   /** Com estava abans de cada canvi, per poder desfer. */
   abans: number[][]
+  /** El que s'ha desfet, per poder refer-ho. Es perd en fer un canvi nou. */
+  despres: number[][]
 }
 
 export type Accio =
-  { tipus: 'marca' | 'commuta'; numero: number } | { tipus: 'desfes' } | { tipus: 'reinicia' }
+  { tipus: 'marca' | 'commuta'; numero: number } | { tipus: 'desfes' | 'refes' | 'reinicia' }
 
-export const NOU: Joc = { sortits: [], abans: [] }
+export const NOU: Joc = { sortits: [], abans: [], despres: [] }
 
 export const esValid = (n: unknown): n is number =>
   Number.isInteger(n) && (n as number) >= 1 && (n as number) <= TOTAL
@@ -19,6 +21,7 @@ export const esValid = (n: unknown): n is number =>
 const canvia = (joc: Joc, sortits: number[]): Joc => ({
   sortits,
   abans: [...joc.abans, joc.sortits].slice(-200),
+  despres: [],
 })
 
 export function redueix(joc: Joc, accio: Accio): Joc {
@@ -35,7 +38,19 @@ export function redueix(joc: Joc, accio: Accio): Joc {
       )
     }
     case 'desfes':
-      return joc.abans.length ? { sortits: joc.abans.at(-1)!, abans: joc.abans.slice(0, -1) } : joc
+      if (!joc.abans.length) return joc
+      return {
+        sortits: joc.abans.at(-1)!,
+        abans: joc.abans.slice(0, -1),
+        despres: [...joc.despres, joc.sortits],
+      }
+    case 'refes':
+      if (!joc.despres.length) return joc
+      return {
+        sortits: joc.despres.at(-1)!,
+        abans: [...joc.abans, joc.sortits],
+        despres: joc.despres.slice(0, -1),
+      }
     case 'reinicia':
       return joc.sortits.length ? canvia(joc, []) : joc
   }
@@ -44,10 +59,12 @@ export function redueix(joc: Joc, accio: Accio): Joc {
 /** El que hi havia desat al navegador, si té sentit. */
 export function llegeix(text: string | null): Joc {
   try {
-    const { sortits, abans } = JSON.parse(text ?? '') as Joc
+    // Les partides desades abans que es pogués refer no porten `despres`.
+    const { sortits, abans, despres = [] } = JSON.parse(text ?? '') as Joc
     const net = (llista: unknown) =>
       Array.isArray(llista) && llista.every(esValid) && new Set(llista).size === llista.length
-    if (net(sortits) && Array.isArray(abans) && abans.every(net)) return { sortits, abans }
+    const passos = (llista: unknown) => Array.isArray(llista) && llista.every(net)
+    if (net(sortits) && passos(abans) && passos(despres)) return { sortits, abans, despres }
   } catch {
     // No hi havia res, o no es pot llegir: es comença de nou.
   }
