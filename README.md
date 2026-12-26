@@ -43,9 +43,11 @@ Cada cartró surt del seu número i d'un codi de quatre lletres, com ara `X7P4`:
 
 | Comença per | Cartrons |
 |---|---|
-| `B` | Bingo |
+| `B` | Bingo. Cada sis cartrons seguits es reparteixen els 90 números |
 | `X` | Quinto amb la desena a dalt de cada columna. A la `X` hi van el 10, el 20… i el 90 |
 | `Q` | Quinto per desenes, amb caselles buides o sense |
+
+Als cartrons amb caselles buides, cap filera té més de dos buits ni més de dos números seguits, i cada columna té un o dos números. És com es fan normalment.
 
 **El generador no pot canviar**, o els cartrons que ja són impresos deixarien de quadrar. Hi ha proves que ho vigilen. Per repartir els números d'una altra manera, cal una lletra nova.
 
