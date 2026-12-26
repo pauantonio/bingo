@@ -12,7 +12,7 @@ El tauler del bingo en gran, per projectar. Una eina d'[utils.cat](https://utils
 Cal Node 22.12 o posterior.
 
 ```sh
-git clone --recurse-submodules https://github.com/pauantonio/utils-bingo.git
+git clone --recurse-submodules https://github.com/pauantonio/bingo.git
 npm install
 npm run dev
 ```

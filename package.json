@@ -1,5 +1,5 @@
 {
-  "name": "utils-bingo",
+  "name": "bingo",
   "private": true,
   "type": "module",
   "workspaces": [
