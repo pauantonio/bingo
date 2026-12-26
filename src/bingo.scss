@@ -1,0 +1,276 @@
+// Tot es mesura amb la pantalla: el tauler l'omple sempre, sense fer zoom ni desplaçar-se.
+.amagat {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+// Al mòbil, tot apilat. En una pantalla ampla, el tauler a l'esquerra i la partida a la dreta.
+.sala {
+  --vora: clamp(0.75rem, 2vmin, 2rem);
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+
+  @media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) max(17rem, 27vw);
+    height: 100dvh;
+    min-height: 30rem;
+  }
+}
+
+.titol {
+  grid-column: 1 / -1;
+  padding: calc(var(--vora) * 0.3) var(--vora) calc(var(--vora) * 0.4);
+  border-bottom: var(--linia);
+
+  input {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    // El títol encongeix perquè hi càpiga sencer.
+    font-size: min(8vmin, 5rem, calc((100vw - 2 * var(--vora)) / var(--lletres) * 1.75));
+    line-height: 1.25;
+    text-overflow: ellipsis;
+
+    &::placeholder {
+      color: var(--gris);
+      opacity: 1;
+    }
+  }
+}
+
+.tauler {
+  container-type: size;
+  display: grid;
+  grid-template: repeat(9, minmax(0, 1fr)) / repeat(10, minmax(0, 1fr));
+  gap: clamp(2px, 0.5vmin, 6px);
+  flex: 1 0 22rem;
+  order: 1;
+  margin: 0;
+  padding: var(--vora);
+  list-style: none;
+
+  @media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
+    grid-area: 2 / 1;
+  }
+}
+
+.bola {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gris);
+  font: 700 min(5.9cqw, 7.4cqh) / 1 var(--lletra);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:hover {
+    box-shadow: inset 0 0 0 3px var(--tinta);
+    color: var(--tinta);
+  }
+  // Els que han sortit, en negre: es distingeixen també amb un projector fluix.
+  &[aria-pressed='true'] {
+    background: var(--tinta);
+    color: var(--fons);
+    font-weight: 800;
+  }
+  &--ultima[aria-pressed='true'] {
+    background: var(--retolador);
+    box-shadow: inset 0 0 0 max(3px, 0.6vmin) var(--tinta);
+    color: var(--tinta);
+  }
+}
+
+.taula {
+  display: contents;
+
+  @media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.5rem, 1.6vh, 1.25rem);
+    grid-area: 2 / 2;
+    min-height: 0;
+    padding: var(--vora);
+    border-left: var(--linia);
+  }
+}
+
+.ultim {
+  container-type: size;
+  flex: 0 0 7rem;
+  display: grid;
+  place-items: center;
+
+  @media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
+    flex: 1 1 5rem;
+  }
+
+  &__numero {
+    font-size: min(66cqw, 98cqh);
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+
+    > span {
+      display: block;
+      animation: surt 0.25s ease-out;
+    }
+  }
+  &__buit {
+    color: var(--gris);
+    font-size: min(22cqw, 60cqh);
+    letter-spacing: -0.04em;
+    word-spacing: 0.08em;
+  }
+}
+
+@keyframes surt {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+.resum {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: var(--vora);
+  font-size: clamp(1.0625rem, 1.5vw, 1.75rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  &__previs {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    padding: 0;
+  }
+}
+
+.accions {
+  display: grid;
+  gap: clamp(0.5rem, 1.4vh, 1rem);
+  order: 2;
+  padding: 0 var(--vora) var(--vora);
+
+  @media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
+    padding: 0;
+  }
+  .ut-boto {
+    min-height: 2.875rem;
+    padding-inline: 0.75rem;
+    font-size: 1.1875rem;
+  }
+  .ut-camp {
+    gap: 0.25rem;
+  }
+  .ut-camp label {
+    font-size: 1.0625rem;
+  }
+  .ut-camp input {
+    min-height: 2.875rem;
+    padding-block: 0.25rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+}
+
+.marca,
+.crits {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.petits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.875rem;
+
+  button {
+    min-height: 2rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 500 1rem / 1.2 var(--lletra);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+
+    &:disabled {
+      color: var(--gris);
+      text-decoration: none;
+      cursor: default;
+    }
+  }
+}
+
+.taula footer {
+  order: 3;
+  padding: 0.75rem var(--vora) 1rem;
+  border-top: var(--linia);
+
+  @media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
+    padding: 0;
+    border: 0;
+  }
+}
+
+// «Línia!» i «Bingo!», a tota la pantalla
+.cartell {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: var(--vora, 1.25rem);
+  border: 0;
+  background: var(--retolador);
+  color: var(--tinta);
+
+  &[open] {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    place-items: center;
+  }
+  &--bingo {
+    background: linear-gradient(
+      100deg,
+      var(--groc) 0 17%,
+      var(--taronja) 0 33%,
+      var(--rosa) 0 50%,
+      var(--lila) 0 67%,
+      var(--blau) 0 83%,
+      var(--verd) 0
+    );
+  }
+  &__crit {
+    font-size: min(31vw, 72dvh);
+    animation: surt 0.35s cubic-bezier(0.3, 1.6, 0.6, 1);
+  }
+  .ut-boto {
+    margin-bottom: 4vmin;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ultim__numero > span,
+  .cartell__crit {
+    animation: none;
+  }
+}
