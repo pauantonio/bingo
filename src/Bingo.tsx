@@ -1,28 +1,43 @@
 import { Boto, Camp, Marcat, Signatura } from '@utils/estil'
 import { useEffect, useReducer, useRef, useState, type CSSProperties, type FormEvent } from 'react'
+import { esCodi, tipusDe } from './cartrons'
+import { Comprova } from './Comprova'
 import { desa, llegeixDesat } from './desat'
 import { esValid, llegeix, NOU, NUMEROS, redueix, TOTAL } from './joc'
 
 const POT_OMPLIR = document.fullscreenEnabled
 const TE_TECLAT = matchMedia('(pointer: fine)').matches
 
+const titolDesat = () => llegeixDesat('bingo-titol') ?? ''
+/** El codi dels últims cartrons impresos o comprovats. */
+function codiDesat() {
+  const codi = llegeixDesat('bingo-codi')
+  return esCodi(codi) ? codi : ''
+}
+
 export function Bingo() {
   const [joc, fes] = useReducer(redueix, NOU, () => llegeix(llegeixDesat('bingo')))
-  const [titol, setTitol] = useState(() => llegeixDesat('bingo-titol') ?? '')
+  const [titol, setTitol] = useState(titolDesat)
+  const [codi, setCodi] = useState(codiDesat)
   const [escrit, setEscrit] = useState('')
   const [error, setError] = useState('')
-  const [crit, setCrit] = useState<'Línia!' | 'Bingo!'>('Línia!')
+  const [crit, setCrit] = useState('')
   const [pantallaPlena, setPantallaPlena] = useState(false)
   const camp = useRef<HTMLInputElement>(null)
   const cartell = useRef<HTMLDialogElement>(null)
   const pregunta = useRef<HTMLDialogElement>(null)
+  const comprova = useRef<HTMLDialogElement>(null)
 
   const { sortits } = joc
   const ultim = sortits.at(-1)
   const previs = sortits.slice(-6, -1).reverse()
+  const [petit, gros] = codi && tipusDe(codi) !== 'B' ? ['Quinto', 'Plena'] : ['Línia', 'Bingo']
 
   useEffect(() => desa('bingo', JSON.stringify(joc)), [joc])
   useEffect(() => desa('bingo-titol', titol), [titol])
+  useEffect(() => {
+    if (codi) desa('bingo-codi', codi)
+  }, [codi])
 
   useEffect(() => {
     const mira = () => setPantallaPlena(Boolean(document.fullscreenElement))
@@ -32,11 +47,20 @@ export function Bingo() {
       const tapat = document.querySelector('dialog[open]')
       if (/^\d$/.test(e.key) && !escrivint && !tapat) camp.current?.focus()
     }
+    // En tornar de fer cartrons, encara que sigui en una altra pestanya.
+    const rellegeix = () => {
+      setTitol(titolDesat())
+      setCodi(codiDesat())
+    }
     document.addEventListener('fullscreenchange', mira)
     document.addEventListener('keydown', tecla)
+    window.addEventListener('storage', rellegeix)
+    window.addEventListener('pageshow', rellegeix)
     return () => {
       document.removeEventListener('fullscreenchange', mira)
       document.removeEventListener('keydown', tecla)
+      window.removeEventListener('storage', rellegeix)
+      window.removeEventListener('pageshow', rellegeix)
     }
   }, [])
 
@@ -58,7 +82,7 @@ export function Bingo() {
     if (TE_TECLAT) camp.current?.focus()
   }
 
-  function crida(que: typeof crit) {
+  function crida(que: string) {
     setCrit(que)
     cartell.current?.showModal()
   }
@@ -149,11 +173,11 @@ export function Bingo() {
               </Camp>
             </form>
             <div className="crits">
-              <Boto segon onClick={() => crida('Línia!')}>
-                Línia
+              <Boto segon onClick={() => crida(petit)}>
+                {petit}
               </Boto>
-              <Boto segon onClick={() => crida('Bingo!')}>
-                Bingo
+              <Boto segon onClick={() => crida(gros)}>
+                {gros}
               </Boto>
             </div>
             <div className="petits">
@@ -169,6 +193,12 @@ export function Bingo() {
                   Refés
                 </button>
               )}
+            </div>
+            <div className="petits">
+              <button type="button" onClick={() => comprova.current?.showModal()}>
+                Comprova un cartró
+              </button>
+              <a href="/cartrons/">Fes cartrons</a>
             </div>
             <div className="petits">
               <button
@@ -202,13 +232,23 @@ export function Bingo() {
 
       <dialog
         ref={cartell}
-        className={crit === 'Bingo!' ? 'cartell cartell--bingo' : 'cartell'}
-        aria-label={crit}
+        className={crit === gros ? 'cartell cartell--bingo' : 'cartell'}
+        style={{ '--lletres': Math.max(crit.length, 5) + 1 } as CSSProperties}
+        aria-label={`${crit}!`}
         onClick={() => cartell.current?.close()}
       >
-        <p className="ut-nom cartell__crit">{crit}</p>
-        <Boto>Torna al tauler</Boto>
+        <p className="ut-nom cartell__crit">{crit}!</p>
+        <div className="cartell__botons">
+          <Boto>Torna al tauler</Boto>
+          {codi && (
+            <Boto segon onClick={() => comprova.current?.showModal()}>
+              Comprova el cartró
+            </Boto>
+          )}
+        </div>
       </dialog>
+
+      <Comprova ref={comprova} sortits={sortits} codi={codi} posaCodi={setCodi} />
 
       <dialog ref={pregunta} className="pregunta" aria-labelledby="pregunta">
         <h2 id="pregunta" className="ut-nom">

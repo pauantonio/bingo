@@ -3,5 +3,6 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [react()],
+  build: { rolldownOptions: { input: ['index.html', 'cartrons/index.html'] } },
   test: { include: ['proves/**/*.test.ts'] },
 })
