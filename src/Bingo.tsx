@@ -125,11 +125,8 @@ export function Bingo() {
           </p>
 
           <div className="accions">
-            <Boto onClick={treuUn} disabled={sortits.length === TOTAL}>
-              Treu un número
-            </Boto>
             <form onSubmit={marca} noValidate>
-              <Camp etiqueta="O marca el del bombo" error={error}>
+              <Camp etiqueta="Quin número ha sortit?" error={error}>
                 {(atributs) => (
                   <div className="marca">
                     <input
@@ -144,13 +141,14 @@ export function Bingo() {
                       autoComplete="off"
                       autoFocus={TE_TECLAT}
                     />
-                    <Boto type="submit" segon>
-                      Marca
-                    </Boto>
+                    <Boto type="submit">Marca</Boto>
                   </div>
                 )}
               </Camp>
             </form>
+            <Boto segon onClick={treuUn} disabled={sortits.length === TOTAL}>
+              Treu-ne un a l'atzar
+            </Boto>
             <div className="crits">
               <Boto segon onClick={() => crida('Línia!')}>
                 Línia
@@ -190,7 +188,7 @@ export function Bingo() {
           </div>
           {!pantallaPlena && (
             <footer>
-              <Signatura eina="bingo" retolador="verd" />
+              <Signatura eina="bingo" retolador="lila" />
             </footer>
           )}
         </section>
