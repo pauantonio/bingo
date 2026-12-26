@@ -30,3 +30,7 @@ npm run dev
 - `compartit/estil`: [`utils-estil`](https://github.com/pauantonio/utils-estil), un subrepositori. Si la carpeta és buida: `git submodule update --init`.
 
 A Vercel n'hi ha prou d'importar el repositori: no té variables ni base de dades.
+
+## La versió antiga
+
+La primera versió, del 2022, és a la branca [`esplai`](../../tree/esplai).
