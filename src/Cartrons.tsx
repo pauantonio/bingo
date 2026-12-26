@@ -2,7 +2,7 @@ import { Boto, Camp, Signatura } from '@utils/estil'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { clauNova, esCodi } from './cartrons'
-import { desa, llegeixDesat } from './desat'
+import { desa, desaCodi, llegeixDesat } from './desat'
 import { Full } from './Full'
 import { llegeixLogotip } from './logotip'
 import {
@@ -200,9 +200,9 @@ export function Cartrons() {
   }, [encarrec])
 
   useEffect(() => {
-    // També quan s'imprimeix des del menú del navegador. El tauler ja sabrà quin codi toca.
+    // També quan s'imprimeix des del menú del navegador. En comprovar, el codi ja sortirà posat.
     const prepara = () => {
-      desa('bingo-codi', codiDe(encarrec))
+      desaCodi(codiDe(encarrec))
       flushSync(() => setAPunt(encarrec))
     }
     window.addEventListener('beforeprint', prepara)

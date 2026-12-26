@@ -1,24 +1,20 @@
 import { Boto, Camp, Marcat, Signatura } from '@utils/estil'
 import { useEffect, useReducer, useRef, useState, type CSSProperties, type FormEvent } from 'react'
-import { esCodi, tipusDe } from './cartrons'
 import { Comprova } from './Comprova'
-import { desa, llegeixDesat } from './desat'
+import { codiDesat, desa, llegeixDesat, type Mena } from './desat'
 import { esValid, llegeix, NOU, NUMEROS, redueix, TOTAL } from './joc'
 
 const POT_OMPLIR = document.fullscreenEnabled
 const TE_TECLAT = matchMedia('(pointer: fine)').matches
 
 const titolDesat = () => llegeixDesat('bingo-titol') ?? ''
-/** El codi dels últims cartrons impresos o comprovats. */
-function codiDesat() {
-  const codi = llegeixDesat('bingo-codi')
-  return esCodi(codi) ? codi : ''
-}
+const menaDesada = (): Mena => (llegeixDesat('bingo-mena') === 'quinto' ? 'quinto' : 'bingo')
 
 export function Bingo() {
   const [joc, fes] = useReducer(redueix, NOU, () => llegeix(llegeixDesat('bingo')))
   const [titol, setTitol] = useState(titolDesat)
-  const [codi, setCodi] = useState(codiDesat)
+  /** A què es juga: només ho canvia qui porta la partida. */
+  const [mena, setMena] = useState(menaDesada)
   const [escrit, setEscrit] = useState('')
   const [error, setError] = useState('')
   const [crit, setCrit] = useState('')
@@ -31,13 +27,11 @@ export function Bingo() {
   const { sortits } = joc
   const ultim = sortits.at(-1)
   const previs = sortits.slice(-6, -1).reverse()
-  const [petit, gros] = codi && tipusDe(codi) !== 'B' ? ['Quinto', 'Plena'] : ['Línia', 'Bingo']
+  const [petit, gros] = mena === 'quinto' ? ['Quinto', 'Plena'] : ['Línia', 'Bingo']
 
   useEffect(() => desa('bingo', JSON.stringify(joc)), [joc])
   useEffect(() => desa('bingo-titol', titol), [titol])
-  useEffect(() => {
-    if (codi) desa('bingo-codi', codi)
-  }, [codi])
+  useEffect(() => desa('bingo-mena', mena), [mena])
 
   useEffect(() => {
     const mira = () => setPantallaPlena(Boolean(document.fullscreenElement))
@@ -48,10 +42,7 @@ export function Bingo() {
       if (/^\d$/.test(e.key) && !escrivint && !tapat) camp.current?.focus()
     }
     // En tornar de fer cartrons, encara que sigui en una altra pestanya.
-    const rellegeix = () => {
-      setTitol(titolDesat())
-      setCodi(codiDesat())
-    }
+    const rellegeix = () => setTitol(titolDesat())
     document.addEventListener('fullscreenchange', mira)
     document.addEventListener('keydown', tecla)
     window.addEventListener('storage', rellegeix)
@@ -193,6 +184,9 @@ export function Bingo() {
                   Refés
                 </button>
               )}
+              <button type="button" onClick={() => setMena(mena === 'quinto' ? 'bingo' : 'quinto')}>
+                {mena === 'quinto' ? 'Canvia a bingo' : 'Canvia a quinto'}
+              </button>
             </div>
             <div className="petits">
               <button type="button" onClick={() => comprova.current?.showModal()}>
@@ -240,7 +234,7 @@ export function Bingo() {
         <p className="ut-nom cartell__crit">{crit}!</p>
         <div className="cartell__botons">
           <Boto>Torna al tauler</Boto>
-          {codi && (
+          {codiDesat(mena) && (
             <Boto segon onClick={() => comprova.current?.showModal()}>
               Comprova el cartró
             </Boto>
@@ -248,7 +242,7 @@ export function Bingo() {
         </div>
       </dialog>
 
-      <Comprova ref={comprova} sortits={sortits} codi={codi} posaCodi={setCodi} />
+      <Comprova ref={comprova} sortits={sortits} mena={mena} />
 
       <dialog ref={pregunta} className="pregunta" aria-labelledby="pregunta">
         <h2 id="pregunta" className="ut-nom">

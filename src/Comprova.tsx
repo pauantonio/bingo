@@ -1,13 +1,13 @@
 import { Boto, Camp, Marcat } from '@utils/estil'
 import { useState, type CSSProperties, type FormEvent, type RefObject } from 'react'
 import { comprova, esCodi, fesCartro, senseBuits, tipusDe, type Resultat } from './cartrons'
+import { codiDesat, desaCodi, type Mena } from './desat'
 import './comprova.scss'
 
 interface Props {
   ref: RefObject<HTMLDialogElement | null>
   sortits: number[]
-  codi: string
-  posaCodi: (codi: string) => void
+  mena: Mena
 }
 
 /** «el 4», «el 4 i el 58», «el 4, el 58 i el 90» */
@@ -46,17 +46,19 @@ function explica(resultat: Resultat, quinto: boolean) {
 }
 
 /** S'escriu el número d'un cartró i diu si té premi: el cartró surt del codi, no de cap llista. */
-export function Comprova({ ref, sortits, codi, posaCodi }: Props) {
+export function Comprova({ ref, sortits, mena }: Props) {
   const [numero, setNumero] = useState('')
-  /** El codi tal com s'escriu. Mentre no s'hi toca, és el dels últims cartrons. */
+  /** El codi tal com s'escriu. Mentre no s'hi toca, és el dels últims cartrons del joc. */
   const [codiEscrit, setCodiEscrit] = useState<string | null>(null)
   const [error, setError] = useState<'numero' | 'codi' | null>(null)
   /** El cartró que es veu. Si es canvia el número, s'amaga fins que es torna a comprovar. */
-  const [mirat, setMirat] = useState<number | null>(null)
+  const [mirat, setMirat] = useState<{ numero: number; codi: string } | null>(null)
 
-  const cartro = mirat && codi ? fesCartro(codi, mirat) : null
+  const codi = codiEscrit ?? codiDesat(mena)
+  const cartro = mirat && fesCartro(mirat.codi, mirat.numero)
   const resultat = cartro && comprova(cartro, sortits)
-  const quinto = Boolean(codi) && tipusDe(codi) !== 'B'
+  // El cartró mana: es pot comprovar un quinto encara que el tauler estigui en bingo.
+  const quinto = mirat !== null && tipusDe(mirat.codi) !== 'B'
   const premis = quinto
     ? { filera: 'Quinto!', caixa: 'Plena!' }
     : { filera: 'Línia!', caixa: 'Bingo!' }
@@ -65,13 +67,12 @@ export function Comprova({ ref, sortits, codi, posaCodi }: Props) {
 
   function envia(esdeveniment: FormEvent) {
     esdeveniment.preventDefault()
-    const nou = codiEscrit ?? codi
     if (!Number(numero)) return setError('numero')
-    if (!esCodi(nou)) return setError('codi')
+    if (!esCodi(codi)) return setError('codi')
     setError(null)
-    posaCodi(nou)
-    setCodiEscrit(null)
-    setMirat(Number(numero))
+    desaCodi(codi)
+    setCodiEscrit(codi)
+    setMirat({ numero: Number(numero), codi })
   }
 
   function canvia() {
@@ -109,7 +110,7 @@ export function Comprova({ ref, sortits, codi, posaCodi }: Props) {
               {(atributs) => (
                 <input
                   {...atributs}
-                  value={codiEscrit ?? codi}
+                  value={codi}
                   onChange={(e) => {
                     canvia()
                     setCodiEscrit(e.target.value.toUpperCase().trim().slice(0, 4))
@@ -143,8 +144,8 @@ export function Comprova({ ref, sortits, codi, posaCodi }: Props) {
         </Boto>
       </div>
 
-      {cartro && (
-        <div className="comprova__cartro" data-tipus={tipusDe(codi)}>
+      {mirat && cartro && (
+        <div className="comprova__cartro" data-tipus={tipusDe(mirat.codi)}>
           {cartro.caps.map((meitat, i) => (
             <div className="comprova__desenes" key={i}>
               {meitat.map((cap) => (

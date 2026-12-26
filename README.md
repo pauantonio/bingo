@@ -4,6 +4,7 @@ El tauler del bingo en gran, per projectar. Una eina d'[utils.cat](https://utils
 
 - Omple qualsevol pantalla, sense fer zoom.
 - Els números es marquen amb el teclat o amb un clic.
+- Serveix per al bingo (línia i bingo) i per al quinto (quinto i plena): es tria al tauler.
 - Tot es pot desfer i refer. «Comença de nou» demana confirmació.
 - A `/cartrons` es fan cartrons de bingo i de quinto per imprimir, amb títol, color i logotip.
 - Quan algú canta, s'escriu el número del seu cartró i el tauler diu si té premi.
