@@ -1,5 +1,10 @@
 @use './comu';
 
+// Per fotocopiar: és l'únic color que no ve de l'estil compartit
+[data-retolador='gris'] {
+  --retolador: #dddbe3;
+}
+
 .fer {
   display: flex;
   flex-direction: column;
@@ -232,18 +237,24 @@
   }
 }
 .paper {
-  container-type: inline-size;
   width: min(100%, 35rem, calc((100dvh - 9rem) * 0.7));
   border: var(--linia);
 
   &--horitzontal {
     width: min(100%, 60rem);
   }
-  .full {
-    --u: calc(100cqw / 794);
-  }
-  .full--horitzontal {
-    --u: calc(100cqw / 1123);
+}
+.full {
+  display: block;
+  width: 100%;
+  background: #fff;
+  // El PDF no acosta les lletres per parelles, i la mostra ha de sortir igual.
+  font-kerning: none;
+
+  line {
+    stroke: #767676;
+    stroke-width: 1.2;
+    stroke-dasharray: 5 4;
   }
 }
 .passa {
@@ -274,32 +285,5 @@
     fill: none;
     stroke: currentColor;
     stroke-width: 3.5;
-  }
-}
-
-.impres {
-  display: none;
-}
-
-@media print {
-  .fer {
-    display: none;
-  }
-  .impres {
-    display: block;
-  }
-  // Mig mil·límetre menys que el paper: si no, l'arrodoniment pot fer sortir fulls en blanc.
-  .impres .full {
-    --u: calc(210mm / 794);
-    height: 296.5mm;
-    break-inside: avoid;
-
-    & + .full {
-      break-before: page;
-    }
-  }
-  .impres .full--horitzontal {
-    --u: calc(297mm / 1123);
-    height: 209.5mm;
   }
 }

@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  clauNova,
-  comprova,
-  esClau,
-  esCodi,
-  fesCartro,
-  senseBuits,
-  type Cartro,
-} from '../src/cartrons'
+import { clauNova, comprova, esCodi, fesCartro, senseBuits, type Cartro } from '../src/cartrons'
 
 const NUMEROS = Array.from({ length: 90 }, (_, i) => i + 1)
 const primers = (quants: number) => Array.from({ length: quants }, (_, i) => i + 1)
@@ -126,7 +118,7 @@ describe('codi', () => {
     expect(['K7P4', 'B7P', 'B7P44', 'BO00', 'b7p4', '', null].some(esCodi)).toBe(false)
   })
   it('les claus noves sempre serveixen', () => {
-    expect(Array.from({ length: 500 }, clauNova).every(esClau)).toBe(true)
+    expect(Array.from({ length: 500 }, () => `B${clauNova()}`).every(esCodi)).toBe(true)
   })
   it('un altre codi dona uns altres cartrons', () => {
     expect(fesCartro('XAAA', 1)).not.toEqual(fesCartro('XAAB', 1))

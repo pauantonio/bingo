@@ -1,8 +1,7 @@
-import { clauNova, esClau, tipusDe, type Tipus } from './cartrons'
+import { clauNova, tipusDe, type Tipus } from './cartrons'
 
 export const COLORS = ['lila', 'groc', 'rosa', 'verd', 'blau', 'taronja', 'gris'] as const
 export const NUMEROS_QUINTO = ['dalt', 'desenes', 'junts'] as const
-/** Més de sis-cents cartrons de cop fan anar lent el navegador. */
 export const MAXIM = 600
 export const MAXIM_NUMERO = 9999
 
@@ -65,6 +64,10 @@ export function fullsDe(opcions: Opcions): number[][] {
   )
 }
 
+/** Per exemple, `bingo-B7P4-1-60.pdf`. */
+export const nomDelPdf = (opcions: Opcions) =>
+  `${opcions.joc}-${codiDe(opcions)}-${opcions.desde}-${opcions.desde + opcions.quants - 1}.pdf`
+
 /** Les opcions amb què es van fer uns cartrons, a partir del codi. */
 export function ambCodi(opcions: Opcions, codi: string): Opcions {
   const clau = codi.slice(1)
@@ -88,12 +91,16 @@ const enter = (valor: unknown, maxim: number, sino: number) =>
     : sino
 const text = (valor: unknown, sino: string) => (typeof valor === 'string' ? valor : sino)
 
-/** Les opcions desades al navegador. El que falta o no té sentit es queda com de bon principi. */
+/**
+ * Les opcions desades al navegador. El que falta o no té sentit es queda com de bon principi.
+ * La sèrie és nova cada vegada i torna a començar pel cartró 1.
+ */
 export function llegeixOpcions(desat: string | null): Opcions {
   const noves = opcionsNoves()
   try {
     const o = JSON.parse(desat ?? '') as Partial<Opcions>
     return {
+      ...noves,
       joc: unDe(['bingo', 'quinto'], o.joc, noves.joc),
       full: {
         bingo: unDe(['b6h', 'b6', 'b3'], o.full?.bingo, noves.full.bingo),
@@ -101,13 +108,11 @@ export function llegeixOpcions(desat: string | null): Opcions {
       },
       numeros: unDe(NUMEROS_QUINTO, o.numeros, noves.numeros),
       quants: enter(o.quants, MAXIM, noves.quants),
-      desde: enter(o.desde, MAXIM_NUMERO, noves.desde),
       peu: {
         bingo: text(o.peu?.bingo, noves.peu.bingo),
         quinto: text(o.peu?.quinto, noves.peu.quinto),
       },
       color: unDe(COLORS, o.color, noves.color),
-      clau: esClau(o.clau) ? o.clau : noves.clau,
     }
   } catch {
     return noves
