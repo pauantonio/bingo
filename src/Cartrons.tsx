@@ -1,6 +1,5 @@
 import { Boto, Camp, Signatura } from '@utils/estil'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { flushSync } from 'react-dom'
 import { clauNova, esCodi } from './cartrons'
 import { desa, desaCodi, llegeixDesat } from './desat'
 import { Full } from './Full'
@@ -11,6 +10,7 @@ import {
   COLORS,
   fullsDe,
   llegeixOpcions,
+  nomDelPdf,
   MAXIM,
   MAXIM_NUMERO,
   paperDe,
@@ -133,11 +133,11 @@ function CampNumero({
   )
 }
 
-function CampCodi({ codi, posa }: { codi: string; posa: (codi: string) => void }) {
+function CampSerie({ codi, posa }: { codi: string; posa: (codi: string) => void }) {
   const [escrit, setEscrit] = useState<string | null>(null)
   const dolent = escrit?.length === 4 && !esCodi(escrit)
   return (
-    <Camp etiqueta="Codi" error={dolent ? 'Aquest codi no és bo.' : ''}>
+    <Camp etiqueta="Sèrie" error={dolent ? 'Aquesta sèrie no existeix.' : ''}>
       {(atributs) => (
         <input
           {...atributs}
@@ -178,11 +178,9 @@ function Fletxa({
 export function Cartrons() {
   const [encarrec, setEncarrec] = useState(encarrecDesat)
   const [full, setFull] = useState(0)
-  /** L'encàrrec que ja té tots els fulls a punt per imprimir. En canviar res, deixa de valer. */
-  const [aPunt, setAPunt] = useState<Encarrec | null>(null)
+  const [pdf, setPdf] = useState<'fent' | 'error' | null>(null)
   const [errorLogo, setErrorLogo] = useState('')
   const fitxer = useRef<HTMLInputElement>(null)
-  const impres = useRef<HTMLDivElement>(null)
 
   const { joc, titol, logo, ...resta } = encarrec
   const codi = codiDe(encarrec)
@@ -199,22 +197,22 @@ export function Cartrons() {
     desa('cartrons-logo', logo)
   }, [encarrec])
 
-  useEffect(() => {
-    // També quan s'imprimeix des del menú del navegador. En comprovar, el codi ja sortirà posat.
-    const prepara = () => {
-      desaCodi(codiDe(encarrec))
-      flushSync(() => setAPunt(encarrec))
+  async function descarrega() {
+    setPdf('fent')
+    try {
+      const { fesPdf } = await import('./pdf')
+      const adreca = URL.createObjectURL(await fesPdf(encarrec))
+      const enllac = document.createElement('a')
+      enllac.href = adreca
+      enllac.download = nomDelPdf(encarrec)
+      enllac.click()
+      setTimeout(() => URL.revokeObjectURL(adreca), 60_000)
+      // En comprovar un cartró, la sèrie ja sortirà posada.
+      desaCodi(codi)
+      setPdf(null)
+    } catch {
+      setPdf('error')
     }
-    window.addEventListener('beforeprint', prepara)
-    return () => window.removeEventListener('beforeprint', prepara)
-  }, [encarrec])
-
-  async function imprimeix() {
-    flushSync(() => setAPunt(encarrec))
-    // Sense això, el logotip podria sortir en blanc al primer intent.
-    const logos = [...impres.current!.querySelectorAll('img')]
-    await Promise.allSettled(logos.map((imatge) => imatge.decode()))
-    window.print()
   }
 
   async function posaLogo(tria: File | undefined) {
@@ -369,7 +367,7 @@ export function Cartrons() {
               </div>
             </div>
             <div className="fila codi">
-              <CampCodi
+              <CampSerie
                 codi={codi}
                 posa={(codi) => setEncarrec((abans) => ({ ...abans, ...ambCodi(abans, codi) }))}
               />
@@ -378,12 +376,17 @@ export function Cartrons() {
               </Boto>
             </div>
             <p className="ut-camp__ajuda">
-              Amb el mateix codi surten sempre els mateixos cartrons. Així en pots imprimir més un
-              altre dia i comprovar qui guanya.
+              Cada vegada que entres, la sèrie és nova. Per fer més cartrons d&apos;una que ja tens,
+              escriu-la aquí.
             </p>
-            <Boto className="gran" onClick={imprimeix}>
-              Imprimeix o desa en PDF
+            <Boto className="gran" disabled={pdf === 'fent'} onClick={descarrega}>
+              {pdf === 'fent' ? 'Fent el PDF…' : 'Descarrega el PDF'}
             </Boto>
+            {pdf === 'error' && (
+              <p className="ut-camp__error" role="alert">
+                El PDF no s&apos;ha pogut fer. Mira si tens connexió i torna-ho a provar.
+              </p>
+            )}
             <footer>
               <Signatura eina="bingo" retolador="lila" />
             </footer>
@@ -416,14 +419,6 @@ export function Cartrons() {
             </div>
           </section>
         </main>
-      </div>
-
-      <style>{`@page { size: A4 ${horitzontal ? 'landscape' : 'portrait'}; margin: 0 }`}</style>
-      <div className="impres" ref={impres}>
-        {aPunt === encarrec &&
-          fulls.map((cartrons) => (
-            <Full key={cartrons[0]} encarrec={encarrec} cartrons={cartrons} />
-          ))}
       </div>
     </>
   )

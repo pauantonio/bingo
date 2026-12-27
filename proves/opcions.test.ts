@@ -2,9 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { ambCodi, codiDe, fullsDe, llegeixOpcions, opcionsNoves, paperDe } from '../src/opcions'
 
 describe('opcions desades', () => {
-  it('es recuperen iguals', () => {
-    const opcions = { ...opcionsNoves(), joc: 'quinto' as const, quants: 12, clau: '7P4' }
-    expect(llegeixOpcions(JSON.stringify(opcions))).toEqual(opcions)
+  const opcions = { ...opcionsNoves(), joc: 'quinto' as const, quants: 12, desde: 61, clau: '???' }
+
+  it('es recuperen, menys la sèrie i el primer número', () => {
+    const { clau, ...iguals } = { ...opcions, desde: 1 }
+    const recuperades = llegeixOpcions(JSON.stringify(opcions))
+    expect(recuperades).toMatchObject(iguals)
+    expect(recuperades.clau).not.toBe(clau)
   })
   it('el que no té sentit es queda com de bon principi', () => {
     const { clau, ...noves } = opcionsNoves()

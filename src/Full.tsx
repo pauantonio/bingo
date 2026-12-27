@@ -1,67 +1,53 @@
-import type { CSSProperties } from 'react'
-import { fesCartro, senseBuits } from './cartrons'
-import { codiDe, paperDe, type Encarrec } from './opcions'
-import './full.scss'
+import { useSyncExternalStore } from 'react'
+import { dibuixaFull, midaDelFull, type Color } from './fulls'
+import { avisa, mesura, teLletra } from './mesura'
+import type { Encarrec } from './opcions'
 
-/** Les majúscules són més amples: amb això el títol s'encongeix quan toca. */
-const llargada = (text: string) =>
-  [...text].reduce((total, lletra) => total + (lletra === lletra.toLowerCase() ? 1 : 1.4), 0)
+const COLORS: Record<Color, string> = {
+  tinta: 'var(--tinta)',
+  blanc: '#fff',
+  retolador: 'var(--retolador)',
+}
 
-/** Un A4. Les mides surten de `--u`, que és un píxel quan el full es veu a mida real. */
+/** La vista prèvia d'un A4. */
 export function Full({ encarrec, cartrons }: { encarrec: Encarrec; cartrons: number[] }) {
-  const { joc, numeros, color, logo } = encarrec
-  const { mida, horitzontal } = paperDe(encarrec)
-  const codi = codiDe(encarrec)
-  const titol = encarrec.titol.trim() || (joc === 'bingo' ? 'Bingo' : 'Quinto')
-  const peu = encarrec.peu[joc].trim()
-  const junts = joc === 'quinto' && numeros === 'junts'
-  const classes = [
-    'full',
-    `full--${mida}`,
-    horitzontal && 'full--horitzontal',
-    joc === 'quinto' && `full--${numeros}`,
-  ]
-
+  useSyncExternalStore(avisa, teLletra)
+  const { ample, alt } = midaDelFull(encarrec)
   return (
-    <div className={classes.filter(Boolean).join(' ')} data-retolador={color}>
-      {cartrons.map((numero) => {
-        const { caps, caixes } = fesCartro(codi, numero)
-        return (
-          <article className="peca" key={numero}>
-            <header className="peca__cap">
-              {logo && <img className="peca__logo" src={logo} alt="" />}
-              <div className="peca__text">
-                <p
-                  className="peca__titol"
-                  style={{ '--lletres': Math.max(llargada(titol), 6) } as CSSProperties}
-                >
-                  {titol}
-                </p>
-                {peu && <p className="peca__peu">{peu}</p>}
-              </div>
-              <p className="peca__numero">
-                Cartró <strong>{numero}</strong> {codi}
-              </p>
-            </header>
-            <div className="peca__caixes">
-              {caps.map((meitat, i) => (
-                <div className="desenes" key={i}>
-                  {meitat.map((cap) => (
-                    <b key={cap}>{cap}</b>
-                  ))}
-                </div>
-              ))}
-              {caixes.map((caixa, i) => (
-                <div className="caixa" key={i}>
-                  {caixa
-                    .flatMap((filera) => (junts ? senseBuits(filera) : filera))
-                    .map((n, j) => (n ? <b key={j}>{n}</b> : <i key={j} />))}
-                </div>
-              ))}
-            </div>
-          </article>
-        )
+    <svg
+      className="full"
+      viewBox={`0 0 ${ample} ${alt}`}
+      role="img"
+      aria-label={`Cartrons del ${cartrons[0]} al ${cartrons.at(-1)}`}
+    >
+      {dibuixaFull(encarrec, cartrons, mesura).map((t, i) => {
+        switch (t.que) {
+          case 'rect':
+            return (
+              <rect key={i} x={t.x} y={t.y} width={t.ample} height={t.alt} fill={COLORS[t.color]} />
+            )
+          case 'text':
+            return (
+              <text
+                key={i}
+                x={t.x}
+                y={t.y}
+                fontSize={t.mida}
+                fontWeight={t.gruix}
+                letterSpacing={t.espai}
+                fill={COLORS[t.color]}
+              >
+                {t.text}
+              </text>
+            )
+          case 'logo':
+            return (
+              <image key={i} href={encarrec.logo} x={t.x} y={t.y} width={t.ample} height={t.alt} />
+            )
+          case 'tall':
+            return <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} />
+        }
       })}
-    </div>
+    </svg>
   )
 }

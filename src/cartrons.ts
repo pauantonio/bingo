@@ -25,7 +25,6 @@ const LLETRES = 'ABCDEFGHJKMNPQRTUVWYZ2346789'
 const CODI = new RegExp(`^[${TIPUS.join('')}][${LLETRES}]{3}$`)
 
 export const esCodi = (text: unknown): text is string => typeof text === 'string' && CODI.test(text)
-export const esClau = (text: unknown): text is string => esCodi(`B${text}`)
 export const tipusDe = (codi: string) => codi[0] as Tipus
 
 /** Tot el codi menys la lletra del tipus. */

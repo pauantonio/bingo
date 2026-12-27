@@ -90,7 +90,7 @@ export function Comprova({ ref, sortits, mena }: Props) {
     <dialog ref={ref} className="comprova" aria-label="Comprova un cartró" onClose={buida}>
       <div className="comprova__qui">
         <form onSubmit={envia} noValidate>
-          <p className="ut-camp__ajuda">El número i el codi són a dalt a la dreta del cartró.</p>
+          <p className="ut-camp__ajuda">Són a dalt a la dreta del cartró de paper.</p>
           <div className="comprova__camps">
             <Camp etiqueta="Cartró" error={error === 'numero' ? 'Falta el número.' : ''}>
               {(atributs) => (
@@ -106,7 +106,7 @@ export function Comprova({ ref, sortits, mena }: Props) {
                 />
               )}
             </Camp>
-            <Camp etiqueta="Codi" error={error === 'codi' ? 'Aquest codi no és bo.' : ''}>
+            <Camp etiqueta="Sèrie" error={error === 'codi' ? 'Aquesta sèrie no existeix.' : ''}>
               {(atributs) => (
                 <input
                   {...atributs}
