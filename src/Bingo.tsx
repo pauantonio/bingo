@@ -1,4 +1,4 @@
-import { Boto, Camp, Marcat, Signatura } from '@utils/estil'
+import { Boto, Camp, Full, Marcat, MenuOpcions, Opcio, Signatura } from '@utils/estil'
 import { useEffect, useReducer, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Comprova } from './Comprova'
 import { codiDesat, desa, llegeixDesat, type Mena } from './desat'
@@ -19,10 +19,11 @@ export function Bingo() {
   const [error, setError] = useState('')
   const [crit, setCrit] = useState('')
   const [pantallaPlena, setPantallaPlena] = useState(false)
+  const [pregunta, setPregunta] = useState(false)
   const camp = useRef<HTMLInputElement>(null)
   const cartell = useRef<HTMLDialogElement>(null)
-  const pregunta = useRef<HTMLDialogElement>(null)
   const comprova = useRef<HTMLDialogElement>(null)
+  const deixaHo = useRef<HTMLButtonElement>(null)
 
   const { sortits } = joc
   const ultim = sortits.at(-1)
@@ -67,10 +68,9 @@ export function Bingo() {
   }
 
   function comencaDeNou() {
-    pregunta.current?.close()
+    setPregunta(false)
     setError('')
     fes({ tipus: 'reinicia' })
-    if (TE_TECLAT) camp.current?.focus()
   }
 
   function crida(que: string) {
@@ -81,21 +81,26 @@ export function Bingo() {
   return (
     <>
       <main className="sala">
-        {(titol || !pantallaPlena) && (
-          <h1 className="titol">
-            <input
-              className="ut-nom"
-              style={{ '--lletres': Math.max(titol.length, 14) } as CSSProperties}
-              value={titol}
-              onChange={(e) => setTitol(e.target.value)}
-              placeholder="Posa-hi un títol"
-              aria-label="Títol del bingo"
-              maxLength={40}
-              spellCheck={false}
-              autoComplete="off"
-            />
-          </h1>
-        )}
+        <header className="cap">
+          {(titol || !pantallaPlena) && (
+            <h1>
+              <input
+                className="cap__titol"
+                style={{ '--lletres': Math.max(titol.length, 14) } as CSSProperties}
+                value={titol}
+                onChange={(e) => setTitol(e.target.value)}
+                placeholder="Posa-hi un títol"
+                aria-label="Títol del bingo"
+                maxLength={40}
+                spellCheck={false}
+                autoComplete="off"
+              />
+            </h1>
+          )}
+          <p className="cap__quants">
+            {sortits.length} de {TOTAL}
+          </p>
+        </header>
 
         <ol className="tauler" aria-label="Tauler">
           {NUMEROS.map((n) => (
@@ -116,36 +121,29 @@ export function Bingo() {
         </ol>
 
         <section className="taula" aria-label="Partida">
-          <div className="ultim">
-            <p className="ut-nom ultim__numero" role="status">
-              {ultim ? (
-                <span key={ultim}>
-                  <span className="amagat">Ha sortit el </span>
-                  <Marcat>{ultim}</Marcat>
-                </span>
-              ) : (
-                <span className="ultim__buit">A punt?</span>
-              )}
-            </p>
-          </div>
-          <p className="resum">
-            <span className="resum__previs">
-              {previs.length > 0 && (
-                <>
-                  Abans: <strong>{previs.join(' · ')}</strong>
-                </>
-              )}
-            </span>
-            <span>
-              {sortits.length} de {TOTAL}
-            </span>
+          <p className="ultim" role="status">
+            {ultim ? (
+              <span key={ultim} className="ultim__numero">
+                <span className="amagat">Ha sortit el </span>
+                <Marcat>{ultim}</Marcat>
+              </span>
+            ) : (
+              <span className="ultim__buit">A punt?</span>
+            )}
+          </p>
+          <p className="previs">
+            {previs.length > 0 && (
+              <>
+                Abans, <strong>{previs.join(' · ')}</strong>
+              </>
+            )}
           </p>
 
           <div className="accions">
             <form onSubmit={marca} noValidate>
               <Camp etiqueta="Quin número ha sortit?" error={error}>
                 {(atributs) => (
-                  <div className="marca">
+                  <div className="accions__dos">
                     <input
                       {...atributs}
                       ref={camp}
@@ -163,7 +161,7 @@ export function Bingo() {
                 )}
               </Camp>
             </form>
-            <div className="crits">
+            <div className="accions__dos">
               <Boto segon onClick={() => crida(petit)}>
                 {petit}
               </Boto>
@@ -171,54 +169,60 @@ export function Bingo() {
                 {gros}
               </Boto>
             </div>
-            <div className="petits">
+            <div className="accions__petites">
               <button
                 type="button"
+                className="ut-enllac"
                 disabled={!joc.abans.length}
                 onClick={() => fes({ tipus: 'desfes' })}
               >
                 Desfés
               </button>
               {joc.despres.length > 0 && (
-                <button type="button" onClick={() => fes({ tipus: 'refes' })}>
+                <button type="button" className="ut-enllac" onClick={() => fes({ tipus: 'refes' })}>
                   Refés
                 </button>
               )}
-              <button type="button" onClick={() => setMena(mena === 'quinto' ? 'bingo' : 'quinto')}>
-                {mena === 'quinto' ? 'Canvia a bingo' : 'Canvia a quinto'}
-              </button>
+              <MenuOpcions>
+                <Opcio
+                  detall={mena === 'quinto' ? 'Es canta línia i bingo' : 'Es canta quinto i plena'}
+                  onClick={() => setMena(mena === 'quinto' ? 'bingo' : 'quinto')}
+                >
+                  {mena === 'quinto' ? 'Canvia a bingo' : 'Canvia a quinto'}
+                </Opcio>
+                {POT_OMPLIR && (
+                  <Opcio
+                    onClick={() =>
+                      pantallaPlena
+                        ? document.exitFullscreen()
+                        : document.documentElement.requestFullscreen()
+                    }
+                  >
+                    {pantallaPlena ? 'Surt de la pantalla completa' : 'Pantalla completa'}
+                  </Opcio>
+                )}
+                <hr />
+                <Opcio perill disabled={!sortits.length} onClick={() => setPregunta(true)}>
+                  Comença de nou
+                </Opcio>
+              </MenuOpcions>
             </div>
-            <div className="petits">
-              <button type="button" onClick={() => comprova.current?.showModal()}>
-                Comprova un cartró
-              </button>
-              <a href="/cartrons/">Fes cartrons</a>
-            </div>
-            <div className="petits">
+            <div className="accions__petites">
               <button
                 type="button"
-                disabled={!sortits.length}
-                onClick={() => pregunta.current?.showModal()}
+                className="ut-enllac"
+                onClick={() => comprova.current?.showModal()}
               >
-                Comença de nou
+                Comprova un cartró
               </button>
-              {POT_OMPLIR && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    pantallaPlena
-                      ? document.exitFullscreen()
-                      : document.documentElement.requestFullscreen()
-                  }
-                >
-                  {pantallaPlena ? 'Surt de la pantalla completa' : 'Pantalla completa'}
-                </button>
-              )}
+              <a className="ut-enllac" href="/cartrons/">
+                Fes cartrons
+              </a>
             </div>
           </div>
           {!pantallaPlena && (
             <footer>
-              <Signatura eina="bingo" retolador="lila" />
+              <Signatura eina="bingo" />
             </footer>
           )}
         </section>
@@ -244,22 +248,29 @@ export function Bingo() {
 
       <Comprova ref={comprova} sortits={sortits} mena={mena} />
 
-      <dialog ref={pregunta} className="pregunta" aria-labelledby="pregunta">
-        <h2 id="pregunta" className="ut-nom">
-          Comencem de nou?
-        </h2>
-        <p>
-          {sortits.length === 1
-            ? "S'esborrarà el número que ha sortit."
-            : `S'esborraran els ${sortits.length} números que han sortit.`}
-        </p>
-        <div className="pregunta__botons">
-          <Boto segon onClick={() => pregunta.current?.close()}>
-            No, continua
-          </Boto>
-          <Boto onClick={comencaDeNou}>Sí, de nou</Boto>
-        </div>
-      </dialog>
+      {pregunta && (
+        <Full
+          titol="Començar de nou?"
+          onTanca={() => setPregunta(false)}
+          focus={deixaHo}
+          accions={
+            <>
+              <Boto segon ref={deixaHo} onClick={() => setPregunta(false)}>
+                Deixa-ho
+              </Boto>
+              <Boto perill onClick={comencaDeNou}>
+                Comença de nou
+              </Boto>
+            </>
+          }
+        >
+          <p>
+            {sortits.length === 1
+              ? "S'esborrarà el número que ha sortit."
+              : `S'esborraran els ${sortits.length} números que han sortit.`}
+          </p>
+        </Full>
+      )}
     </>
   )
 }

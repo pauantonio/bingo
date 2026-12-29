@@ -10,32 +10,20 @@
   flex-direction: column;
   min-height: 100dvh;
 
-  &__cap {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.25rem 1.5rem;
-    padding: 0.5rem 1.5rem 0.75rem;
-    border-bottom: var(--linia);
+  > header .ut-titol {
+    padding: var(--e-1) var(--marge) var(--e-5);
+  }
 
-    h1 {
-      font-size: clamp(2.75rem, 4.5vw, 3.875rem);
-      line-height: 1.25;
-    }
-    a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 2.75rem;
-      font-size: 1.0625rem;
-      text-decoration-thickness: 2px;
-    }
+  > footer {
+    padding: 0 var(--marge) var(--e-5);
   }
 
   // Al mòbil, les opcions i a sota com queda. En una pantalla ampla, de costat.
   &__cos {
     flex: 1;
     display: grid;
+    gap: var(--e-6) var(--e-8);
+    padding: 0 var(--marge) var(--e-5);
 
     @media (min-width: 56rem) {
       grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
@@ -44,49 +32,12 @@
   &__opcions {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: var(--e-5);
     min-width: 0;
-    padding: 1.5rem;
-
-    .ut-camp {
-      gap: 0.375rem;
-      min-width: 0;
-    }
-    .ut-camp label,
-    legend,
-    #logotip {
-      font-size: 1.1875rem;
-      font-weight: 700;
-      line-height: 1.2;
-      letter-spacing: -0.025em;
-    }
-    .ut-camp input {
-      min-height: 3rem;
-      padding: 0.375rem 0.75rem 0.5rem;
-    }
-    .ut-boto {
-      min-height: 3rem;
-      padding-inline: 0.875rem;
-      font-size: 1.0625rem;
-    }
-    .gran {
-      min-height: 3.75rem;
-      font-size: 1.375rem;
-    }
-    footer {
-      margin-top: auto;
-    }
+    max-width: 36rem;
   }
   &__vista {
     min-width: 0;
-    padding: 1.5rem;
-    border-top: var(--linia);
-    background: var(--retolador);
-
-    @media (min-width: 56rem) {
-      border-top: 0;
-      border-left: var(--linia);
-    }
   }
 }
 
@@ -94,7 +45,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
   align-items: start;
-  gap: 1.25rem 1rem;
+  gap: var(--e-5) var(--e-4);
 
   &--tres {
     grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
@@ -103,122 +54,62 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
 
     > .ut-boto {
-      margin-top: 1.8125rem;
+      min-height: 3rem;
+      margin-top: 1.875rem;
     }
   }
 }
 
 .tria {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-template-columns: none;
 
-  legend {
-    padding: 0 0 0.375rem;
+  .ut-tria {
+    gap: 0.125rem;
+    line-height: 1.15;
   }
-  &__opcions {
-    display: grid;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
-
-    label {
-      position: relative;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 0.125rem 0.5rem;
-      min-height: 3rem;
-      padding: 0.125rem 0.25rem;
-      border: var(--linia);
-      font-size: 1.0625rem;
-      font-weight: 700;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-      text-align: center;
-      cursor: pointer;
-    }
-    label + label {
-      margin-left: -3px;
-    }
-    label:hover {
-      text-decoration: underline;
-      text-decoration-thickness: 2px;
-      text-underline-offset: 0.2em;
-    }
-    label:has(:checked) {
-      background: var(--tinta);
-      color: var(--fons);
-      text-decoration: none;
-    }
-    label:has(:focus-visible) {
-      z-index: 1;
-      outline: 4px solid var(--blau);
-      outline-offset: 2px;
-    }
-    svg {
-      flex: none;
-      width: 2rem;
-      height: 2rem;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2.5;
-    }
+  .fila & .ut-tria {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--e-2);
+    min-height: 3rem;
   }
-  &--gran &__opcions label {
-    min-height: 3.75rem;
-    padding-bottom: 0.375rem;
-    font-size: 1.75rem;
-    font-weight: 800;
-    letter-spacing: -0.05em;
+  svg {
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
   }
 }
 
-.colors {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 3rem));
-  gap: 0.375rem;
+.fer .ut-colors {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.ut-color[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--fons),
+    0 0 0 4px var(--text);
 
-  label {
-    position: relative;
-    height: 3rem;
-    border: var(--linia);
-    background: var(--retolador);
-    cursor: pointer;
-
-    &:has(:checked) {
-      box-shadow:
-        inset 0 0 0 4px var(--fons),
-        inset 0 0 0 7px var(--tinta);
-    }
-    &:has(:focus-visible) {
-      outline: 4px solid var(--blau);
-      outline-offset: 2px;
-    }
+  > svg {
+    visibility: visible;
   }
 }
 
 .logotip {
   display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-2) var(--e-4);
 
-  &__tria {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-
-    img {
-      flex: none;
-      max-width: 5rem;
-      height: 3rem;
-      object-fit: contain;
-    }
-    .ut-boto {
-      flex: 1 0 auto;
-    }
+  img {
+    flex: none;
+    max-width: 6rem;
+    height: 3rem;
+    object-fit: contain;
   }
 }
 
@@ -227,18 +118,21 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
+  gap: var(--e-4);
+  padding: clamp(1rem, 2.5vw, 2rem);
+  border-radius: var(--radi-gran);
+  background: var(--clar);
 
   @media (min-width: 56rem) {
     position: sticky;
     top: 1.5rem;
     justify-content: center;
-    min-height: min(calc(100dvh - 9rem), 46rem);
+    min-height: min(calc(100dvh - 11rem), 46rem);
   }
 }
 .paper {
-  width: min(100%, 35rem, calc((100dvh - 9rem) * 0.7));
-  border: var(--linia);
+  width: min(100%, 35rem, calc((100dvh - 15rem) * 0.7));
+  box-shadow: 0 0 0 1px var(--vora);
 
   &--horitzontal {
     width: min(100%, 60rem);
@@ -260,30 +154,12 @@
 .passa {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--e-2);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 
-  button {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    border: var(--linia);
-    background: var(--fons);
-    color: var(--tinta);
-    cursor: pointer;
-
-    &:disabled {
-      opacity: 0.4;
-      cursor: default;
-    }
-  }
-  svg {
-    width: 1.125rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 3.5;
+  button:disabled {
+    color: var(--vora);
+    cursor: default;
   }
 }

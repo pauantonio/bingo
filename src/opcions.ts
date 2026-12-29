@@ -1,6 +1,8 @@
+import { RETOLADORS } from '@utils/estil'
 import { clauNova, tipusDe, type Tipus } from './cartrons'
 
-export const COLORS = ['lila', 'groc', 'rosa', 'verd', 'blau', 'taronja', 'gris'] as const
+/** Els retoladors i, per fotocopiar, el gris. */
+export const COLORS = [...RETOLADORS, 'gris'] as const
 export const NUMEROS_QUINTO = ['dalt', 'desenes', 'junts'] as const
 export const MAXIM = 600
 export const MAXIM_NUMERO = 9999
