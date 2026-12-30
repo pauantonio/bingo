@@ -4,7 +4,7 @@
 
 // Al mòbil, tot apilat. En una pantalla ampla, el tauler a l'esquerra i la partida a la dreta.
 .sala {
-  --vora: clamp(0.75rem, 2vmin, 2rem);
+  --vora-sala: clamp(1.25rem, 3vmin, 3rem);
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -17,22 +17,39 @@
   }
 }
 
-.titol {
+.cap {
   grid-column: 1 / -1;
-  padding: calc(var(--vora) * 0.3) var(--vora) calc(var(--vora) * 0.4);
-  border-bottom: var(--linia);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: calc(var(--vora-sala) * 0.5) var(--vora-sala) calc(var(--vora-sala) * 0.25);
+  font-size: clamp(1.5rem, 5.5vmin, 3.5rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
 
-  input {
+  h1 {
+    flex: 1;
+    min-width: 0;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+  }
+  &__titol {
     display: block;
     width: 100%;
     padding: 0;
     border: 0;
+    border-radius: var(--radi-petit);
     background: none;
     color: inherit;
     font-family: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
     // El títol encongeix perquè hi càpiga sencer.
-    font-size: min(8vmin, 5rem, calc((100vw - 2 * var(--vora)) / var(--lletres) * 1.75));
-    line-height: 1.25;
+    font-size: min(1em, calc((100vw - 2 * var(--vora-sala)) / var(--lletres) * 1.35));
+    line-height: inherit;
     text-overflow: ellipsis;
 
     &::placeholder {
@@ -40,21 +57,25 @@
       opacity: 1;
     }
   }
+  &__quants {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
 }
 
 .tauler {
   container-type: size;
   display: grid;
   grid-template: repeat(9, minmax(0, 1fr)) / repeat(10, minmax(0, 1fr));
-  gap: clamp(2px, 0.5vmin, 6px);
+  gap: clamp(2px, 0.6vmin, 8px);
   flex: 1 0 22rem;
   order: 1;
-  margin: 0;
-  padding: var(--vora);
-  list-style: none;
+  padding: calc(var(--vora-sala) * 0.5) calc(var(--vora-sala) * 0.75) var(--vora-sala);
 
   @media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
     grid-area: 2 / 1;
+    padding-right: 0;
   }
 }
 
@@ -63,27 +84,29 @@
   height: 100%;
   padding: 0;
   border: 0;
+  border-radius: clamp(6px, 1.4vmin, 20px);
   background: none;
   color: var(--gris);
-  font: 700 min(5.9cqw, 7.4cqh) / 1 var(--lletra);
+  font: 700 min(5.6cqw, 7cqh) / 1 var(--lletra);
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   touch-action: manipulation;
 
-  &:hover {
-    box-shadow: inset 0 0 0 3px var(--tinta);
-    color: var(--tinta);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--clar);
+      color: var(--text);
+    }
   }
   // Els que han sortit, en negre: es distingeixen també amb un projector fluix.
   &[aria-pressed='true'] {
-    background: var(--tinta);
-    color: var(--fons);
+    background: var(--boto);
+    color: var(--boto-text);
     font-weight: 800;
   }
   &--ultima[aria-pressed='true'] {
     background: var(--retolador);
-    box-shadow: inset 0 0 0 max(3px, 0.6vmin) var(--tinta);
     color: var(--tinta);
   }
 }
@@ -97,8 +120,7 @@
     gap: clamp(0.5rem, 1.6vh, 1.25rem);
     grid-area: 2 / 2;
     min-height: 0;
-    padding: var(--vora);
-    border-left: var(--linia);
+    padding: calc(var(--vora-sala) * 0.5) var(--vora-sala) calc(var(--vora-sala) * 0.75);
   }
 }
 
@@ -107,26 +129,23 @@
   flex: 0 0 7rem;
   display: grid;
   place-items: center;
+  font-weight: 800;
+  letter-spacing: -0.05em;
 
   @media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
     flex: 1 1 5rem;
   }
 
   &__numero {
-    font-size: min(66cqw, 98cqh);
+    animation: surt 0.25s ease-out;
+    font-size: min(62cqw, 94cqh);
     line-height: 0.95;
     font-variant-numeric: tabular-nums;
-
-    > span {
-      display: block;
-      animation: surt 0.25s ease-out;
-    }
   }
   &__buit {
     color: var(--gris);
-    font-size: min(22cqw, 60cqh);
-    letter-spacing: -0.04em;
-    word-spacing: 0.08em;
+    font-size: min(20cqw, 50cqh);
+    letter-spacing: -0.035em;
   }
 }
 
@@ -136,128 +155,68 @@
   }
 }
 
-.resum {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-inline: var(--vora);
-  font-size: clamp(1.0625rem, 1.5vw, 1.75rem);
-  font-variant-numeric: tabular-nums;
+.previs {
+  overflow: hidden;
+  min-height: 1.4em;
+  padding-inline: var(--vora-sala);
+  font-size: clamp(1.0625rem, 1.7vw, 2rem);
+  text-align: center;
+  text-overflow: ellipsis;
   white-space: nowrap;
 
-  &__previs {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   @media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
-    flex-wrap: wrap;
-    gap: 0 1rem;
     padding: 0;
   }
 }
 
 .accions {
   display: grid;
-  gap: clamp(0.5rem, 1.4vh, 1rem);
+  gap: clamp(0.5rem, 1.4vh, 0.75rem);
   order: 2;
-  padding: 0 var(--vora) var(--vora);
+  padding: 0 var(--vora-sala);
 
   @media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
     padding: 0;
   }
+  .ut-boto,
+  .ut-entrada {
+    min-height: 3rem;
+  }
   .ut-boto {
-    min-height: 2.875rem;
     padding-inline: 0.75rem;
-    font-size: 1.1875rem;
   }
-  .ut-camp {
-    gap: 0.25rem;
-  }
-  .ut-camp label {
-    font-size: 1.0625rem;
-  }
-  .ut-camp input {
-    min-height: 2.875rem;
+  .ut-entrada {
     padding-block: 0.25rem;
-    font-size: 1.5rem;
+    font-size: 1.375rem;
     font-weight: 700;
   }
-}
 
-.marca,
-.crits {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-}
-
-.petits {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.875rem;
-
-  a,
-  button {
-    display: inline-flex;
+  &__dos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--e-2);
+  }
+  &__petites {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    min-height: 2rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: 500 1rem / 1.2 var(--lletra);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
-    cursor: pointer;
+    gap: 0 var(--e-4);
 
-    &:disabled {
-      color: var(--gris);
-      text-decoration: none;
-      cursor: default;
+    .ut-boto-icona {
+      margin: 0 -0.625rem 0 auto;
+    }
+    + .accions__petites {
+      margin-top: calc(-1 * clamp(0.5rem, 1.4vh, 0.75rem));
     }
   }
 }
 
 .taula footer {
   order: 3;
-  padding: 0.75rem var(--vora) 1rem;
-  border-top: var(--linia);
+  padding: var(--e-4) var(--vora-sala) var(--e-5);
 
   @media (min-width: 40rem) and (min-aspect-ratio: 1/1) {
     padding: 0;
-    border: 0;
-  }
-}
-
-.petits + .petits {
-  margin-top: calc(-1 * clamp(0.5rem, 1.4vh, 1rem));
-}
-
-.pregunta {
-  width: min(27rem, 100vw - 2.5rem);
-  padding: 1.5rem;
-  border: var(--linia);
-  background: var(--fons);
-  color: var(--tinta);
-  text-wrap: balance;
-
-  &::backdrop {
-    background: rgb(27 20 48 / 60%);
-  }
-  h2 {
-    font-size: 2.25rem;
-  }
-  p {
-    margin: 0.75rem 0 1.5rem;
-  }
-  &__botons {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
-  }
-  .ut-boto {
-    padding-inline: 0.5rem;
   }
 }
 
@@ -267,7 +226,7 @@
   max-width: none;
   height: 100dvh;
   max-height: none;
-  padding: var(--vora, 1.25rem);
+  padding: 1.25rem;
   border: 0;
   background: var(--retolador);
   color: var(--tinta);
@@ -298,12 +257,10 @@
     justify-content: center;
     gap: 0.75rem;
     margin-bottom: 4vmin;
-  }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .ultim__numero > span,
-  .cartell__crit {
-    animation: none;
+    // Sense vora: a sobre dels colors ja es veu prou
+    .ut-boto--segon {
+      box-shadow: none;
+    }
   }
 }

@@ -7,7 +7,7 @@
   padding: 0;
   border: 0;
   background: var(--fons);
-  color: var(--tinta);
+  color: var(--text);
 
   &[open] {
     display: flex;
@@ -36,7 +36,7 @@
     align-items: end;
     gap: 0.5rem;
 
-    input {
+    .ut-entrada {
       min-height: 3.25rem;
       padding-block: 0.25rem;
       font-size: 1.75rem;
@@ -57,6 +57,7 @@
   }
   &__premi {
     font-size: min(calc(100cqw / var(--lletres) * 1.75), 9rem);
+    line-height: 1.05;
     text-wrap: nowrap;
   }
 
@@ -67,14 +68,14 @@
     flex: none;
     gap: clamp(0.5rem, 2vmin, 1.5rem);
     padding: clamp(1rem, 2vmin, 2rem);
-    border-top: var(--linia);
+    border-top: 1px solid var(--fil);
     font: 700 clamp(1rem, 5.5vw, 2rem) / 1 var(--lletra);
 
     @media (min-width: 48rem) and (min-aspect-ratio: 1/1) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       min-height: 0;
       border-top: 0;
-      border-left: var(--linia);
+      border-left: 1px solid var(--fil);
       font-size: min(2.2vw, 5.5vh);
     }
 
@@ -100,7 +101,7 @@
   &__caixa,
   &__desenes {
     display: grid;
-    gap: 2px;
+    gap: 1.5px;
 
     > span {
       display: grid;
@@ -112,8 +113,10 @@
   }
   &__caixa {
     grid-template: repeat(3, minmax(0, 1fr)) / repeat(9, minmax(0, 1fr));
-    border: var(--linia);
-    background: var(--tinta);
+    overflow: hidden;
+    border: 1.5px solid var(--vora);
+    border-radius: var(--radi);
+    background: var(--vora);
 
     > span {
       background: var(--fons);
@@ -133,7 +136,7 @@
   &__desenes {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     margin-bottom: calc(clamp(0.5rem, 2vmin, 1.5rem) * -1);
-    padding-inline: 3px;
+    padding-inline: 1.5px;
 
     > span {
       min-height: 0;

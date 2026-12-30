@@ -1,5 +1,5 @@
-import { Boto, Camp, Signatura } from '@utils/estil'
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { Boto, BotoIcona, Camp, Marcat, Signatura } from '@utils/estil'
+import { useEffect, useId, useRef, useState } from 'react'
 import { clauNova, esCodi } from './cartrons'
 import { desa, desaCodi, llegeixDesat } from './desat'
 import { Full } from './Full'
@@ -64,38 +64,53 @@ function Tria<T extends string>({
   valor,
   opcions,
   tria,
-  gran,
 }: {
   etiqueta: string
   valor: T
-  opcions: readonly { valor: T; nom: string; dibuix?: string }[]
+  opcions: readonly { valor: T; nom: string; dibuix: string }[]
   tria: (valor: T) => void
-  gran?: boolean
 }) {
-  const grup = useId()
+  const id = useId()
   return (
-    <fieldset className={gran ? 'tria tria--gran' : 'tria'}>
-      <legend className={gran ? 'amagat' : undefined}>{etiqueta}</legend>
-      <div className="tria__opcions">
+    <div className="ut-camp" role="group" aria-labelledby={id}>
+      <span id={id} className="ut-camp__nom">
+        {etiqueta}
+      </span>
+      <div className="ut-tries tria">
         {opcions.map((opcio) => (
-          <label key={opcio.valor}>
-            <input
-              type="radio"
-              className="amagat"
-              name={grup}
-              checked={opcio.valor === valor}
-              onChange={() => tria(opcio.valor)}
-            />
-            {opcio.dibuix && (
-              <svg viewBox="0 0 34 34" aria-hidden="true">
-                <path d={opcio.dibuix} />
-              </svg>
-            )}
+          <button
+            key={opcio.valor}
+            type="button"
+            className="ut-tria"
+            aria-pressed={opcio.valor === valor}
+            onClick={() => tria(opcio.valor)}
+          >
+            <svg viewBox="0 0 34 34" aria-hidden="true">
+              <path d={opcio.dibuix} />
+            </svg>
             {opcio.nom}
-          </label>
+          </button>
         ))}
       </div>
-    </fieldset>
+    </div>
+  )
+}
+
+function Icona({ d }: { d: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={d} />
+    </svg>
   )
 }
 
@@ -157,24 +172,6 @@ function CampSerie({ codi, posa }: { codi: string; posa: (codi: string) => void 
   )
 }
 
-function Fletxa({
-  cap,
-  children,
-  ...props
-}: { cap: string; children: ReactNode } & {
-  disabled: boolean
-  onClick: () => void
-}) {
-  return (
-    <button type="button" {...props}>
-      <span className="amagat">{children}</span>
-      <svg viewBox="0 0 18 18" aria-hidden="true">
-        <path d={cap} />
-      </svg>
-    </button>
-  )
-}
-
 export function Cartrons() {
   const [encarrec, setEncarrec] = useState(encarrecDesat)
   const [full, setFull] = useState(0)
@@ -228,23 +225,31 @@ export function Cartrons() {
   return (
     <>
       <div className="fer">
-        <header className="fer__cap">
-          <h1 className="ut-nom">Cartrons</h1>
-          <a href="/">Torna al tauler</a>
+        <header>
+          <div className="ut-barra">
+            <a className="ut-enllac" href="/">
+              Torna al tauler
+            </a>
+          </div>
+          <h1 className="ut-titol">
+            <Marcat>Cartrons</Marcat>
+          </h1>
         </header>
 
         <main className="fer__cos">
           <form className="fer__opcions" onSubmit={(e) => e.preventDefault()} noValidate>
-            <Tria
-              gran
-              etiqueta="Joc"
-              valor={joc}
-              opcions={[
-                { valor: 'bingo', nom: 'Bingo' },
-                { valor: 'quinto', nom: 'Quinto' },
-              ]}
-              tria={(joc) => canvia({ joc })}
-            />
+            <div className="ut-segment" role="group" aria-label="Joc">
+              {(['bingo', 'quinto'] as const).map((un) => (
+                <button
+                  key={un}
+                  type="button"
+                  aria-pressed={un === joc}
+                  onClick={() => canvia({ joc: un })}
+                >
+                  {un === 'bingo' ? 'Bingo' : 'Quinto'}
+                </button>
+              ))}
+            </div>
             <div className={joc === 'quinto' ? 'fila fila--tres' : 'fila'}>
               <CampNumero
                 etiqueta="Quants cartrons?"
@@ -317,54 +322,57 @@ export function Cartrons() {
                 )}
               </Camp>
             </div>
-            <div className="fila">
-              <fieldset className="tria">
-                <legend>Color</legend>
-                <div className="colors">
-                  {COLORS.map((color) => (
-                    <label key={color} data-retolador={color}>
-                      <input
-                        type="radio"
-                        className="amagat"
-                        name="color"
-                        checked={color === resta.color}
-                        onChange={() => canvia({ color })}
-                      />
-                      <span className="amagat">{color}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <div className="logotip" role="group" aria-labelledby="logotip">
-                <span id="logotip">Logotip</span>
-                <div className="logotip__tria">
-                  {logo && <img src={logo} alt="El logotip que has triat" />}
-                  <Boto segon onClick={() => fitxer.current?.click()}>
-                    {logo ? 'Canvia' : 'Tria una imatge'}
-                  </Boto>
-                  {logo && (
-                    <Boto segon onClick={() => canvia({ logo: '' })}>
-                      Treu
-                    </Boto>
-                  )}
-                  <input
-                    ref={fitxer}
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    onChange={(e) => {
-                      void posaLogo(e.target.files?.[0])
-                      // Perquè es pugui tornar a triar el mateix fitxer
-                      e.target.value = ''
-                    }}
-                  />
-                </div>
-                {errorLogo && (
-                  <p className="ut-camp__error" role="alert">
-                    {errorLogo}
-                  </p>
-                )}
+            <div className="ut-camp">
+              <span id="color" className="ut-camp__nom">
+                Color
+              </span>
+              <div className="ut-colors" role="group" aria-labelledby="color">
+                {COLORS.map((color) => (
+                  <button
+                    key={color}
+                    type="button"
+                    className="ut-color"
+                    data-retolador={color}
+                    aria-label={color}
+                    aria-pressed={color === resta.color}
+                    onClick={() => canvia({ color })}
+                  >
+                    <Icona d="M20 6 9 17l-5-5" />
+                  </button>
+                ))}
               </div>
+            </div>
+            <div className="ut-camp" role="group" aria-labelledby="logotip">
+              <span id="logotip" className="ut-camp__nom">
+                Logotip
+              </span>
+              <div className="logotip">
+                {logo && <img src={logo} alt="El logotip que has triat" />}
+                <Boto segon petit onClick={() => fitxer.current?.click()}>
+                  {logo ? "Canvia'l" : 'Tria una imatge'}
+                </Boto>
+                {logo && (
+                  <button type="button" className="ut-enllac" onClick={() => canvia({ logo: '' })}>
+                    Treu
+                  </button>
+                )}
+                <input
+                  ref={fitxer}
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={(e) => {
+                    void posaLogo(e.target.files?.[0])
+                    // Perquè es pugui tornar a triar el mateix fitxer
+                    e.target.value = ''
+                  }}
+                />
+              </div>
+              {errorLogo && (
+                <p className="ut-camp__error" role="alert">
+                  {errorLogo}
+                </p>
+              )}
             </div>
             <div className="fila codi">
               <CampSerie
@@ -379,7 +387,7 @@ export function Cartrons() {
               Cada vegada que entres, la sèrie és nova. Per fer més cartrons d&apos;una que ja tens,
               escriu-la aquí.
             </p>
-            <Boto className="gran" disabled={pdf === 'fent'} onClick={descarrega}>
+            <Boto ample ocupat={pdf === 'fent'} onClick={descarrega}>
               {pdf === 'fent' ? 'Fent el PDF…' : 'Descarrega el PDF'}
             </Boto>
             {pdf === 'error' && (
@@ -387,9 +395,6 @@ export function Cartrons() {
                 El PDF no s&apos;ha pogut fer. Mira si tens connexió i torna-ho a provar.
               </p>
             )}
-            <footer>
-              <Signatura eina="bingo" retolador="lila" />
-            </footer>
           </form>
 
           <section className="fer__vista" data-retolador={resta.color} aria-label="Com quedarà">
@@ -398,27 +403,31 @@ export function Cartrons() {
                 <Full encarrec={encarrec} cartrons={fulls[actual]} />
               </div>
               <div className="passa">
-                <Fletxa
-                  cap="M12 2L5 9L12 16"
+                <BotoIcona
+                  nom="Full anterior"
                   disabled={actual === 0}
                   onClick={() => setFull(actual - 1)}
                 >
-                  Full anterior
-                </Fletxa>
+                  <Icona d="m15 18-6-6 6-6" />
+                </BotoIcona>
                 <span role="status">
                   Full {actual + 1} de {fulls.length}
                 </span>
-                <Fletxa
-                  cap="M6 2L13 9L6 16"
+                <BotoIcona
+                  nom="Full següent"
                   disabled={actual === fulls.length - 1}
                   onClick={() => setFull(actual + 1)}
                 >
-                  Full següent
-                </Fletxa>
+                  <Icona d="m9 18 6-6-6-6" />
+                </BotoIcona>
               </div>
             </div>
           </section>
         </main>
+
+        <footer>
+          <Signatura eina="bingo" />
+        </footer>
       </div>
     </>
   )
