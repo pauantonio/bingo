@@ -25,24 +25,36 @@ describe.each(encarrecs)('full de $joc $full $numeros', (encarrec) => {
   const traços = dibuixaFull(encarrec, cartrons, mesura)
   const textos = traços.flatMap((t) => (t.que === 'text' ? [t.text] : []))
 
-  it('no surt res del paper', () => {
+  it('tot queda on arriben les impressores', () => {
     const { ample, alt } = midaDelFull(encarrec)
+    // Moltes de tinta no arriben als últims 12,7 mm de les vores curtes, i n'hi ha de làser que
+    // necessiten 5 mm a les llargues. En píxels:
+    const [costats, caps] = ample > alt ? [48, 19] : [19, 48]
     for (const t of traços) {
-      if (t.que === 'tall') continue
+      if (t.que === 'tall') {
+        if (t.y1 === t.y2) {
+          expect(t.y1).toBeGreaterThan(caps)
+          expect(t.y1).toBeLessThan(alt - caps)
+        }
+        continue
+      }
       const [dreta, baix] =
         t.que === 'text'
           ? [t.x + mesura(t.text, t.gruix) * t.mida + t.espai * t.text.length, t.y]
           : [t.x + t.ample, t.y + t.alt]
-      expect(Math.min(t.x, t.y)).toBeGreaterThan(0)
-      expect(dreta).toBeLessThan(ample)
-      expect(baix).toBeLessThan(alt)
+      expect(t.x).toBeGreaterThan(costats)
+      expect(t.y).toBeGreaterThan(caps)
+      expect(dreta).toBeLessThan(ample - costats)
+      expect(baix).toBeLessThan(alt - caps)
     }
   })
   it('un cop tallats, tots els cartrons fan el mateix i ho tenen tot al mateix lloc', () => {
     const { ample, alt } = midaDelFull(encarrec)
     const talls = traços.filter((t) => t.que === 'tall')
     const xs = [0, ...talls.filter((t) => t.x1 === t.x2).map((t) => t.x1), ample]
-    const ys = [0, ...talls.filter((t) => t.y1 === t.y2).map((t) => t.y1), alt]
+    // Si hi ha fileres, el primer tall i l'últim separen les tires en blanc de dalt i de baix.
+    const horitzontals = talls.filter((t) => t.y1 === t.y2).map((t) => t.y1)
+    const ys = horitzontals.length ? horitzontals : [0, alt]
     const trossos = xs
       .slice(1)
       .flatMap((x2, c) => ys.slice(1).map((y2, f) => ({ x1: xs[c], y1: ys[f], x2, y2 })))
@@ -58,8 +70,6 @@ describe.each(encarrecs)('full de $joc $full $numeros', (encarrec) => {
       const baix = y2 - Math.max(...rects.map((t) => t.y + t.alt))
       return { ample: x2 - x1, alt: y2 - y1, esquerra, dalt, dreta, baix }
     })
-    // 5 mm, que és fins on arriben gairebé totes les impressores
-    expect(Math.min(primer.esquerra, primer.dreta, primer.baix)).toBeGreaterThan(18.89)
     for (const altre of altres) {
       for (const [que, mida] of Object.entries(primer)) {
         expect(altre[que as keyof typeof primer], que).toBeCloseTo(mida, 6)

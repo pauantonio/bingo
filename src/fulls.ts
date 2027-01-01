@@ -37,12 +37,16 @@ const VORA = 3
 /** L'alçada de les majúscules i de les xifres. */
 const MAJUSCULA = 0.703
 
+/**
+ * El que es deixa en blanc a les vores del paper, perquè cap impressora no hi talli res. Les
+ * curtes són les que en demanen més: moltes de tinta no arriben als últims 12,7 mm (48 píxels).
+ * A les llargues, i a les làser, n'hi ha prou amb 5 mm (19 píxels).
+ */
+const VORA_CURTA = 52
+const VORA_LLARGA = 24
+
 interface Mides {
-  /**
-   * Marge de dalt i de baix de cada cartró. És el mateix a tots, també als que toquen la vora del
-   * paper: si no, un cop tallats serien més alts. Com a mínim, 19 (5 mm), perquè hi ha impressores
-   * que no arriben més enllà.
-   */
+  /** Marge de dalt i de baix de cada cartró. */
   marge: number
   titol: number
   petit: number
@@ -58,9 +62,9 @@ function midesDe({ joc, full, numeros }: Encarrec): Mides {
   const base = { desena: 0, entre: [0, 0] as [number, number] }
   if (joc === 'bingo') {
     return {
-      b6h: { ...base, marge: 22, titol: 30, petit: 13, logo: 50, aire: 9, xifra: 35 },
-      b6: { ...base, marge: 19, titol: 21, petit: 11, logo: 38, aire: 7, xifra: 32 },
-      b3: { ...base, marge: 30, titol: 38, petit: 15, logo: 64, aire: 12, xifra: 50 },
+      b6h: { ...base, marge: 14, titol: 30, petit: 13, logo: 50, aire: 9, xifra: 33 },
+      b6: { ...base, marge: 11, titol: 21, petit: 11, logo: 38, aire: 7, xifra: 32 },
+      b3: { ...base, marge: 16, titol: 38, petit: 15, logo: 64, aire: 12, xifra: 50 },
     }[full.bingo]
   }
   const gran = full.quinto === 'q1'
@@ -77,7 +81,7 @@ function midesDe({ joc, full, numeros }: Encarrec): Mides {
           desena: 25,
         }
       : {
-          marge: 29,
+          marge: 16,
           titol: 32,
           petit: 13,
           logo: 54,
@@ -88,7 +92,7 @@ function midesDe({ joc, full, numeros }: Encarrec): Mides {
         }
   }
   const mides: Mides = gran
-    ? { ...base, marge: 40, titol: 50, petit: 16, logo: 78, aire: 16, xifra: 39 }
+    ? { ...base, marge: VORA_CURTA, titol: 50, petit: 16, logo: 78, aire: 16, xifra: 39 }
     : { ...base, marge: 38, titol: 32, petit: 13, logo: 54, aire: 12, xifra: 28 }
   if (numeros === 'junts') return { ...mides, entre: [14, 14], xifra: gran ? 44 : 28 }
   return { ...mides, entre: gran ? [9, 0] : [7, 0] }
@@ -139,10 +143,15 @@ export function dibuixaFull(encarrec: Encarrec, cartrons: number[], mesura: Mesu
   const junts = joc === 'quinto' && numeros === 'junts'
   const marca = logo ? midaDelLogo(logo) : null
 
-  const columnes = full.ample > full.alt && per > 1 ? 2 : 1
+  const horitzontal = full.ample > full.alt
+  const columnes = horitzontal && per > 1 ? 2 : 1
   const files = per / columnes
   const ampleCartro = full.ample / columnes
-  const altCartro = full.alt / files
+  // Si hi ha fileres, a dalt i a baix del full hi queda una tira que es talla i es llença. Així tots
+  // els cartrons fan el mateix, encara que la impressora encongeixi el full.
+  const tira = files === 1 ? 0 : horitzontal ? VORA_LLARGA : VORA_CURTA
+  const costat = horitzontal ? VORA_CURTA : 40
+  const altCartro = (full.alt - 2 * tira) / files
   const traços: Traç[] = []
 
   const ESPAI = -0.045
@@ -201,11 +210,11 @@ export function dibuixaFull(encarrec: Encarrec, cartrons: number[], mesura: Mesu
     // De dalt a baix i, si hi ha dues columnes, primer l'esquerra.
     const columna = Math.floor(i / files)
     const fila = i % files
-    const x = columna * ampleCartro + 40
-    const ample = ampleCartro - 80
+    const x = columna * ampleCartro + costat
+    const ample = ampleCartro - 2 * costat
     const dreta = x + ample
-    const dalt = fila * altCartro + m.marge
-    const baix = (fila + 1) * altCartro - m.marge
+    const dalt = tira + fila * altCartro + m.marge
+    const baix = tira + (fila + 1) * altCartro - m.marge
 
     // Cartró i sèrie, en petit i en dues línies
     const midaDades = m.petit * 0.92
@@ -276,8 +285,8 @@ export function dibuixaFull(encarrec: Encarrec, cartrons: number[], mesura: Mesu
   })
 
   // Les línies de tall, encara que el darrer full no sigui ple
-  for (let f = 1; f < files; f++) {
-    const y = f * altCartro
+  for (let f = 0; files > 1 && f <= files; f++) {
+    const y = tira + f * altCartro
     traços.push({ que: 'tall', x1: 0, y1: y, x2: full.ample, y2: y })
   }
   if (columnes === 2) {
