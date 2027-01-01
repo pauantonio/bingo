@@ -27,34 +27,26 @@ describe.each(encarrecs)('full de $joc $full $numeros', (encarrec) => {
 
   it('tot queda on arriben les impressores', () => {
     const { ample, alt } = midaDelFull(encarrec)
-    // Moltes de tinta no arriben als últims 12,7 mm de les vores curtes, i n'hi ha de làser que
-    // necessiten 5 mm a les llargues. En píxels:
-    const [costats, caps] = ample > alt ? [48, 19] : [19, 48]
+    // Moltes de tinta no arriben als últims 12,7 mm: a baix d'un full dret, o a un costat d'un
+    // d'horitzontal. A les altres vores, n'hi ha que necessiten 5 mm. En píxels:
+    const [costats, aBaix] = ample > alt ? [48, 19] : [19, 48]
     for (const t of traços) {
-      if (t.que === 'tall') {
-        if (t.y1 === t.y2) {
-          expect(t.y1).toBeGreaterThan(caps)
-          expect(t.y1).toBeLessThan(alt - caps)
-        }
-        continue
-      }
+      if (t.que === 'tall') continue
       const [dreta, baix] =
         t.que === 'text'
           ? [t.x + mesura(t.text, t.gruix) * t.mida + t.espai * t.text.length, t.y]
           : [t.x + t.ample, t.y + t.alt]
       expect(t.x).toBeGreaterThan(costats)
-      expect(t.y).toBeGreaterThan(caps)
+      expect(t.y).toBeGreaterThan(19)
       expect(dreta).toBeLessThan(ample - costats)
-      expect(baix).toBeLessThan(alt - caps)
+      expect(baix).toBeLessThan(alt - aBaix)
     }
   })
   it('un cop tallats, tots els cartrons fan el mateix i ho tenen tot al mateix lloc', () => {
     const { ample, alt } = midaDelFull(encarrec)
     const talls = traços.filter((t) => t.que === 'tall')
     const xs = [0, ...talls.filter((t) => t.x1 === t.x2).map((t) => t.x1), ample]
-    // Si hi ha fileres, el primer tall i l'últim separen les tires en blanc de dalt i de baix.
-    const horitzontals = talls.filter((t) => t.y1 === t.y2).map((t) => t.y1)
-    const ys = horitzontals.length ? horitzontals : [0, alt]
+    const ys = [0, ...talls.filter((t) => t.y1 === t.y2).map((t) => t.y1), alt]
     const trossos = xs
       .slice(1)
       .flatMap((x2, c) => ys.slice(1).map((y2, f) => ({ x1: xs[c], y1: ys[f], x2, y2 })))

@@ -65,7 +65,7 @@ export async function fesPdf(encarrec: Encarrec): Promise<Blob> {
   doc.addFileToVFS('800.ttf', lletra800)
   doc.addFont('500.ttf', 'lletra500', 'normal')
   doc.addFont('800.ttf', 'lletra800', 'normal')
-  // Que no s'encongeixi: si el full quedés descentrat, una columna sortiria més ampla que l'altra.
+  // Si el lector encongís el full perquè hi càpiga, els cartrons de les vores sortirien més grossos.
   doc.viewerPreferences({ PrintScaling: 'None' })
   doc.setProperties({ title: `${encarrec.titol || 'Cartrons'} · sèrie ${codiDe(encarrec)}` })
 

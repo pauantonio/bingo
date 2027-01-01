@@ -38,16 +38,19 @@ const VORA = 3
 const MAJUSCULA = 0.703
 
 /**
- * El que es deixa en blanc a les vores del paper, perquè cap impressora no hi talli res. Les
- * curtes són les que en demanen més: moltes de tinta no arriben als últims 12,7 mm (48 píxels).
- * A les llargues, i a les làser, n'hi ha prou amb 5 mm (19 píxels).
+ * El que s'ha de deixar en blanc perquè cap impressora no hi talli res. Moltes de tinta no arriben
+ * als últims 12,7 mm del paper (48 píxels): en un full dret són a baix, i en un d'horitzontal, en un
+ * costat. A les altres vores n'hi ha prou amb 5 mm (19 píxels).
  */
-const VORA_CURTA = 52
-const VORA_LLARGA = 24
+const VORA_LLUNY = 50
+const VORA_PROP = 20
 
 interface Mides {
-  /** Marge de dalt i de baix de cada cartró. */
-  marge: number
+  /**
+   * Marge de dalt i de baix. Cada cartró ja porta a dins el que necessita la impressora, també els
+   * del mig: així el full es reparteix a parts iguals i, un cop tallats, tots fan el mateix.
+   */
+  marge: [dalt: number, baix: number]
   titol: number
   petit: number
   logo: number
@@ -56,22 +59,42 @@ interface Mides {
   entre: [files: number, columnes: number]
   xifra: number
   desena: number
+  /** El text petit va al costat del títol, i no a sota. */
+  seguit?: boolean
 }
 
 function midesDe({ joc, full, numeros }: Encarrec): Mides {
   const base = { desena: 0, entre: [0, 0] as [number, number] }
   if (joc === 'bingo') {
-    return {
-      b6h: { ...base, marge: 14, titol: 30, petit: 13, logo: 50, aire: 9, xifra: 33 },
-      b6: { ...base, marge: 11, titol: 21, petit: 11, logo: 38, aire: 7, xifra: 32 },
-      b3: { ...base, marge: 16, titol: 38, petit: 15, logo: 64, aire: 12, xifra: 50 },
-    }[full.bingo]
+    const bingo: Record<typeof full.bingo, Mides> = {
+      b6h: { ...base, marge: [22, 22], titol: 30, petit: 13, logo: 50, aire: 9, xifra: 33 },
+      b6: {
+        ...base,
+        marge: [VORA_PROP, VORA_LLUNY],
+        titol: 20,
+        petit: 10,
+        logo: 26,
+        aire: 5,
+        xifra: 28,
+        seguit: true,
+      },
+      b3: {
+        ...base,
+        marge: [VORA_LLUNY, VORA_LLUNY],
+        titol: 36,
+        petit: 14,
+        logo: 58,
+        aire: 10,
+        xifra: 48,
+      },
+    }
+    return bingo[full.bingo]
   }
   const gran = full.quinto === 'q1'
   if (numeros === 'dalt') {
     return gran
       ? {
-          marge: 32,
+          marge: [32, 32],
           titol: 46,
           petit: 15,
           logo: 72,
@@ -81,7 +104,7 @@ function midesDe({ joc, full, numeros }: Encarrec): Mides {
           desena: 25,
         }
       : {
-          marge: 16,
+          marge: [VORA_LLUNY, VORA_LLUNY],
           titol: 32,
           petit: 13,
           logo: 54,
@@ -92,8 +115,16 @@ function midesDe({ joc, full, numeros }: Encarrec): Mides {
         }
   }
   const mides: Mides = gran
-    ? { ...base, marge: VORA_CURTA, titol: 50, petit: 16, logo: 78, aire: 16, xifra: 39 }
-    : { ...base, marge: 38, titol: 32, petit: 13, logo: 54, aire: 12, xifra: 28 }
+    ? {
+        ...base,
+        marge: [VORA_LLUNY, VORA_LLUNY],
+        titol: 50,
+        petit: 16,
+        logo: 78,
+        aire: 16,
+        xifra: 39,
+      }
+    : { ...base, marge: [38, 38], titol: 32, petit: 13, logo: 54, aire: 12, xifra: 28 }
   if (numeros === 'junts') return { ...mides, entre: [14, 14], xifra: gran ? 44 : 28 }
   return { ...mides, entre: gran ? [9, 0] : [7, 0] }
 }
@@ -147,11 +178,8 @@ export function dibuixaFull(encarrec: Encarrec, cartrons: number[], mesura: Mesu
   const columnes = horitzontal && per > 1 ? 2 : 1
   const files = per / columnes
   const ampleCartro = full.ample / columnes
-  // Si hi ha fileres, a dalt i a baix del full hi queda una tira que es talla i es llença. Així tots
-  // els cartrons fan el mateix, encara que la impressora encongeixi el full.
-  const tira = files === 1 ? 0 : horitzontal ? VORA_LLARGA : VORA_CURTA
-  const costat = horitzontal ? VORA_CURTA : 40
-  const altCartro = (full.alt - 2 * tira) / files
+  const costat = horitzontal ? VORA_LLUNY : 40
+  const altCartro = full.alt / files
   const traços: Traç[] = []
 
   const ESPAI = -0.045
@@ -213,8 +241,8 @@ export function dibuixaFull(encarrec: Encarrec, cartrons: number[], mesura: Mesu
     const x = columna * ampleCartro + costat
     const ample = ampleCartro - 2 * costat
     const dreta = x + ample
-    const dalt = tira + fila * altCartro + m.marge
-    const baix = tira + (fila + 1) * altCartro - m.marge
+    const dalt = fila * altCartro + m.marge[0]
+    const baix = (fila + 1) * altCartro - m.marge[1]
 
     // Cartró i sèrie, en petit i en dues línies
     const midaDades = m.petit * 0.92
@@ -231,23 +259,32 @@ export function dibuixaFull(encarrec: Encarrec, cartrons: number[], mesura: Mesu
     const escala = marca ? Math.min(m.logo / marca.alt, (m.logo * 2.5) / marca.ample) : 0
     const ampleLogo = marca ? marca.ample * escala + 16 : 0
     const lliure = ample - ampleLogo - ampleDades
-    const t = encabeix(titol, m.titol, lliure, 0.52, (s) => ampladaDe(s, 800, ESPAI))
-    const p = encabeix(peu, m.petit, lliure, 0.8, (s) => ampladaDe(s, 500, -0.01))
+    const ampleTitol = (s: string) => ampladaDe(s, 800, ESPAI)
+    const t = encabeix(titol, m.titol, m.seguit && peu ? lliure * 0.6 : lliure, 0.52, ampleTitol)
+    const alCostat = m.seguit ? Math.max(...t.linies.map(ampleTitol)) * t.mida + 12 : 0
+    const p = encabeix(peu, m.petit, lliure - alCostat, 0.8, (s) => ampladaDe(s, 500, -0.01))
     const altTitol = 1.05 * t.mida * t.linies.length
-    const altPeu = peu ? 4 + 1.15 * p.mida * p.linies.length : 0
-    const altCap = Math.max(marca ? marca.alt * escala : 0, altTitol + altPeu, 2.2 * midaDades)
+    const altPeu = peu ? 1.15 * p.mida * p.linies.length : 0
+    const aSota = peu && !m.seguit ? 4 + altPeu : 0
+    const altCap = Math.max(
+      marca ? marca.alt * escala : 0,
+      altTitol + aSota,
+      altPeu,
+      2.2 * midaDades,
+    )
     const base = dalt + altCap
     if (marca) {
       const alt = marca.alt * escala
       traços.push({ que: 'logo', x, y: base - alt, ample: marca.ample * escala, alt })
     }
     t.linies.forEach((linia, k) => {
-      const y = base - altPeu - 1.05 * t.mida * (t.linies.length - 1 - k) - 0.166 * t.mida
+      const y = base - aSota - 1.05 * t.mida * (t.linies.length - 1 - k) - 0.166 * t.mida
       escriu(linia, x + ampleLogo, y, t.mida, { gruix: 800, espai: ESPAI })
     })
     p.linies.forEach((linia, k) => {
-      const y = base - 1.15 * p.mida * (p.linies.length - 1 - k) - 0.216 * p.mida
-      if (linia) escriu(linia, x + ampleLogo, y, p.mida)
+      const sota = m.seguit ? 0.166 * t.mida : 0.216 * p.mida
+      const y = base - 1.15 * p.mida * (p.linies.length - 1 - k) - sota
+      if (linia) escriu(linia, x + ampleLogo + alCostat, y, p.mida)
     })
     dades.forEach((d, k) => {
       const y = base - 0.216 * m.petit - 1.3 * midaDades * (dades.length - 1 - k)
@@ -285,8 +322,8 @@ export function dibuixaFull(encarrec: Encarrec, cartrons: number[], mesura: Mesu
   })
 
   // Les línies de tall, encara que el darrer full no sigui ple
-  for (let f = 0; files > 1 && f <= files; f++) {
-    const y = tira + f * altCartro
+  for (let f = 1; f < files; f++) {
+    const y = f * altCartro
     traços.push({ que: 'tall', x1: 0, y1: y, x2: full.ample, y2: y })
   }
   if (columnes === 2) {
