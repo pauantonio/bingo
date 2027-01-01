@@ -38,9 +38,12 @@ const VORA = 3
 const MAJUSCULA = 0.703
 
 interface Mides {
-  /** Marge de dalt i de baix de cada cartró, i el que s'hi afegeix a la vora del paper. */
+  /**
+   * Marge de dalt i de baix de cada cartró. És el mateix a tots, també als que toquen la vora del
+   * paper: si no, un cop tallats serien més alts. Com a mínim, 19 (5 mm), perquè hi ha impressores
+   * que no arriben més enllà.
+   */
   marge: number
-  vora: number
   titol: number
   petit: number
   logo: number
@@ -52,12 +55,12 @@ interface Mides {
 }
 
 function midesDe({ joc, full, numeros }: Encarrec): Mides {
-  const base = { vora: 0, desena: 0, entre: [0, 0] as [number, number] }
+  const base = { desena: 0, entre: [0, 0] as [number, number] }
   if (joc === 'bingo') {
     return {
-      b6h: { ...base, marge: 17, vora: 15, titol: 30, petit: 13, logo: 50, aire: 9, xifra: 35 },
-      b6: { ...base, marge: 11, vora: 25, titol: 21, petit: 11, logo: 38, aire: 7, xifra: 32 },
-      b3: { ...base, marge: 22, vora: 24, titol: 38, petit: 15, logo: 64, aire: 12, xifra: 50 },
+      b6h: { ...base, marge: 22, titol: 30, petit: 13, logo: 50, aire: 9, xifra: 35 },
+      b6: { ...base, marge: 19, titol: 21, petit: 11, logo: 38, aire: 7, xifra: 32 },
+      b3: { ...base, marge: 30, titol: 38, petit: 15, logo: 64, aire: 12, xifra: 50 },
     }[full.bingo]
   }
   const gran = full.quinto === 'q1'
@@ -65,7 +68,6 @@ function midesDe({ joc, full, numeros }: Encarrec): Mides {
     return gran
       ? {
           marge: 32,
-          vora: 0,
           titol: 46,
           petit: 15,
           logo: 72,
@@ -75,8 +77,7 @@ function midesDe({ joc, full, numeros }: Encarrec): Mides {
           desena: 25,
         }
       : {
-          marge: 22,
-          vora: 14,
+          marge: 29,
           titol: 32,
           petit: 13,
           logo: 54,
@@ -141,7 +142,7 @@ export function dibuixaFull(encarrec: Encarrec, cartrons: number[], mesura: Mesu
   const columnes = full.ample > full.alt && per > 1 ? 2 : 1
   const files = per / columnes
   const ampleCartro = full.ample / columnes
-  const altCartro = (full.alt - 2 * m.vora) / files
+  const altCartro = full.alt / files
   const traços: Traç[] = []
 
   const ESPAI = -0.045
@@ -203,9 +204,8 @@ export function dibuixaFull(encarrec: Encarrec, cartrons: number[], mesura: Mesu
     const x = columna * ampleCartro + 40
     const ample = ampleCartro - 80
     const dreta = x + ample
-    // Als fulls d'una sola filera, el marge ja és el de la vora del paper.
-    const dalt = m.vora + fila * altCartro + m.marge
-    const baix = m.vora + (fila + 1) * altCartro - m.marge
+    const dalt = fila * altCartro + m.marge
+    const baix = (fila + 1) * altCartro - m.marge
 
     // Cartró i sèrie, en petit i en dues línies
     const midaDades = m.petit * 0.92
@@ -277,7 +277,7 @@ export function dibuixaFull(encarrec: Encarrec, cartrons: number[], mesura: Mesu
 
   // Les línies de tall, encara que el darrer full no sigui ple
   for (let f = 1; f < files; f++) {
-    const y = m.vora + f * altCartro
+    const y = f * altCartro
     traços.push({ que: 'tall', x1: 0, y1: y, x2: full.ample, y2: y })
   }
   if (columnes === 2) {
